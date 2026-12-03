@@ -16,8 +16,20 @@ import { PlanChair } from './PlanChair';
 import { PlanCupola } from './PlanCupola';
 import { SUITE_RING } from './ringPlan';
 
-const { S, rIn: R_IN, rOut: R_OUT, half: HALF, xy, at, arc, polar, point, pointXY, place, m } =
-  SUITE_RING;
+const {
+  S,
+  rIn: R_IN,
+  rOut: R_OUT,
+  half: HALF,
+  xy,
+  at,
+  arc,
+  polar,
+  point,
+  pointXY,
+  place,
+  m,
+} = SUITE_RING;
 const WINDOW_HALF = 5.75;
 
 const DOOR = SUITE.door;
@@ -116,11 +128,7 @@ export function SuitePlan({ beds, cupola, className }: SuitePlanProps) {
 
       {/* Door, hinged on the right, opening into the room. */}
       <g transform={place(DOOR.to, 0)}>
-        <path
-          d={`M -3 0 V ${m(DOOR.to - DOOR.from)}`}
-          className="stroke-mist"
-          strokeWidth="1.5"
-        />
+        <path d={`M -3 0 V ${m(DOOR.to - DOOR.from)}`} className="stroke-mist" strokeWidth="1.5" />
         <path
           d={`M ${-m(DOOR.to - DOOR.from)} 0 A ${m(DOOR.to - DOOR.from)} ${m(DOOR.to - DOOR.from)} 0 0 0 0 ${m(DOOR.to - DOOR.from)}`}
           className="stroke-haze"

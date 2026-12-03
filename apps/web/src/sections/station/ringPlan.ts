@@ -87,4 +87,10 @@ export type RingPlan = ReturnType<typeof ringPlan>;
 export const SUITE_RING = ringPlan({ scale: 120, rIn: 2556, rOut: 3000, half: 6.085, innerY: 300 });
 
 /** Aurora: 4.2 m of window, 3 m deep, 12 m². */
-export const AURORA_RING = ringPlan({ scale: 120, rIn: 2640, rOut: 3000, half: 4.819, innerY: 330 });
+export const AURORA_RING = ringPlan({
+  scale: 120,
+  rIn: 2640,
+  rOut: 3000,
+  half: 4.819,
+  innerY: 330,
+});

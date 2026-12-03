@@ -26,7 +26,7 @@ export const SUITE = {
 export const AURORA = {
   door: { from: -0.42, to: 0.38 },
   wardrobes: { u: [-1.12, 1.12], v: 0.34, width: 1.2, depth: 0.6 },
-  beds: { v: 1.9, singleU: 1.5 },
+  beds: { v: 1.9, singleU: 1.45 },
   /** The fold-away desk under the window, between the beds. */
   desk: { u: 0, v: 2.72, width: 1.1, depth: 0.45 },
   stools: { u: [-0.3, 0.3], v: 2.2, radius: 0.18 },
