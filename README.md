@@ -11,7 +11,7 @@ Launch site for a fictional company selling week-long stays on a private space s
 | `packages/shared` | Zod schemas and domain constants used by both web and api |
 | Tooling           | pnpm workspaces, ESLint (typed), Prettier, GitHub Actions |
 
-Planned: GSAP + ScrollTrigger and Lenis for scroll storytelling, Framer Motion for UI transitions, React Three Fiber for the interactive centrepiece, React Hook Form for the reservation flow.
+GSAP + ScrollTrigger drive the hero and section reveals; the hero Earth is a hand-written WebGL shader. Planned: Lenis for scroll storytelling, Framer Motion for UI transitions, React Three Fiber for the interactive centrepiece, React Hook Form for the reservation flow.
 
 ## Getting started
 
@@ -33,7 +33,7 @@ pnpm dev                                 # web on :5173, api on :3001 (proxied a
 
 ## Design system
 
-Tokens (colour, type scale, spacing, grid, easing) live in [`apps/web/src/styles/tokens.css`](apps/web/src/styles/tokens.css). The rules for using them are in [`CLAUDE.md`](CLAUDE.md).
+The look and feel, and how each section uses the system, is in [`docs/ART_DIRECTION.md`](docs/ART_DIRECTION.md). Tokens (colour, type scale, spacing, grid, easing) live in [`apps/web/src/styles/tokens.css`](apps/web/src/styles/tokens.css). The rules for using them are in [`CLAUDE.md`](CLAUDE.md).
 
 ## AI workflow
 
