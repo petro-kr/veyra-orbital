@@ -1,5 +1,6 @@
 import { SiteFooter } from './components/SiteFooter';
 import { SiteHeader } from './components/SiteHeader';
+import { useAfterFirstPaint } from './lib/useAfterFirstPaint';
 import { useLenis } from './lib/useLenis';
 import { Hero } from './sections/Hero';
 import { Intro } from './sections/Intro';
@@ -12,6 +13,7 @@ import { Station } from './sections/Station';
 
 export function App() {
   useLenis();
+  const belowTheFold = useAfterFirstPaint();
 
   return (
     <>
@@ -24,15 +26,19 @@ export function App() {
       <SiteHeader />
       <main id="main">
         <Hero />
-        <Intro />
-        <Journey />
-        <Station />
-        <Centrepiece />
-        <Missions />
-        <Faq />
-        <Reserve />
+        {belowTheFold && (
+          <>
+            <Intro />
+            <Journey />
+            <Station />
+            <Centrepiece />
+            <Missions />
+            <Faq />
+            <Reserve />
+          </>
+        )}
       </main>
-      <SiteFooter />
+      {belowTheFold && <SiteFooter />}
     </>
   );
 }
