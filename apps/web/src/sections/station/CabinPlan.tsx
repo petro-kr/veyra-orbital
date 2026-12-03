@@ -21,14 +21,10 @@ export function CabinPlan({ className }: { className?: string }) {
     <svg
       viewBox="0 0 800 1000"
       role="img"
-      aria-labelledby="cabin-plan-title"
+      aria-label="Plan of an Aurora cabin: a curved room twelve square metres in size, with a bed facing a window that runs the full width of the outer wall."
       className={className}
       fill="none"
     >
-      <title id="cabin-plan-title">
-        Plan of an Aurora cabin: a curved room twelve square metres in size, with a bed facing a
-        window that runs the full width of the outer wall.
-      </title>
       <defs>
         <radialGradient
           id="cabin-earthlight"
@@ -55,7 +51,7 @@ export function CabinPlan({ className }: { className?: string }) {
         <text x="48" y="100">
           12 m² · 2 guests
         </text>
-        <text x="752" y="72" textAnchor="end">
+        <text x="752" y="952" textAnchor="end">
           Scale 1:40
         </text>
       </g>
