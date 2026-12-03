@@ -1,11 +1,15 @@
 import { lazy, Suspense, useCallback, useId, useMemo, useRef, useState } from 'react';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Button } from '@/components/ui/Button';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useDragRotate } from '@/lib/useDragRotate';
 import { useInView } from '@/lib/useInView';
 import { supportsWebGL } from '@/lib/webglSupport';
-import { CABIN_SPOTS, CABIN_START } from './cabin';
-import { CabinPlan } from './CabinPlan';
+import { AuroraPlan } from './AuroraPlan';
+import { CABIN_START, cabinModel, type PlannedCabin } from './cabin';
+import { type BedLayout } from './layouts';
+import { MeridianPlan } from './MeridianPlan';
+import { SuitePlan } from './SuitePlan';
 
 const loadScene = () => import('./CabinScene');
 // three.js is fetched on the first "Enter cabin" (or when the pointer heads for it).
@@ -13,22 +17,37 @@ const CabinScene = lazy(() => loadScene().then((module) => ({ default: module.Ca
 
 type Mode = 'plan' | 'inside';
 
+const BED_OPTIONS = [
+  { value: 'twin', label: 'Twin' },
+  { value: 'double', label: 'Double' },
+] as const satisfies readonly { value: BedLayout; label: string }[];
+
 /**
- * The Aurora cabin in two modes: the 1:40 plan, and a 3D view from the door
- * that you can look around with a mouse, a touchpad, a finger or the arrow
- * keys. Without WebGL only the plan is offered.
+ * A cabin in two modes: its plan, and a 3D view from the door that you can
+ * look around with a mouse, a touchpad, a finger or the arrow keys. Without
+ * WebGL only the plan is offered. The Cupola Suite adds two switches, shared
+ * by both modes: two single beds or one double, and the floor cupola.
  */
-export function CabinViewer() {
+export function CabinViewer({ cabin }: { cabin: PlannedCabin }) {
   const frame = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLDivElement>(null);
   const hintId = useId();
   const [mode, setMode] = useState<Mode>('plan');
   const [ready, setReady] = useState(false);
+  const [beds, setBeds] = useState<BedLayout>('twin');
+  const [cupola, setCupola] = useState(true);
+  // Switching cabins always lands on the plan.
+  const [shownCabin, setShownCabin] = useState(cabin);
+  if (shownCabin !== cabin) {
+    setShownCabin(cabin);
+    setMode('plan');
+    setReady(false);
+  }
   const webgl = useMemo(() => supportsWebGL(), []);
   const visible = useInView(frame);
   const { orientation, handlers } = useDragRotate(view, {
     initial: CABIN_START,
-    pitchLimit: 0.75,
+    pitchLimit: 0.9,
     yawLimit: 2.6,
   });
 
@@ -36,6 +55,8 @@ export function CabinViewer() {
     setReady(true);
   }, []);
 
+  const model = useMemo(() => cabinModel(cabin, { beds, cupola }), [cabin, beds, cupola]);
+  const suite = cabin === 'cupola-suite';
   const inside = mode === 'inside';
   const showScene = inside && ready;
 
@@ -55,7 +76,9 @@ export function CabinViewer() {
         data-hidden={showScene}
         className="absolute inset-0 transition-opacity duration-(--duration-reveal) ease-out-expo data-[hidden=true]:opacity-0"
       >
-        <CabinPlan className="size-full" />
+        {cabin === 'meridian' && <MeridianPlan className="size-full" />}
+        {cabin === 'aurora' && <AuroraPlan className="size-full" />}
+        {suite && <SuitePlan beds={beds} cupola={cupola} className="size-full" />}
       </div>
 
       {inside && (
@@ -64,7 +87,7 @@ export function CabinViewer() {
           tabIndex={0}
           role="group"
           aria-roledescription="3D view"
-          aria-label="Inside an Aurora cabin"
+          aria-label={`Inside the ${model.name}`}
           aria-describedby={hintId}
           {...handlers}
           className="absolute inset-0 cursor-grab touch-pan-y select-none active:cursor-grabbing"
@@ -75,13 +98,21 @@ export function CabinViewer() {
                 data-ready={ready}
                 className="absolute inset-0 opacity-0 transition-opacity duration-(--duration-reveal) ease-out-expo data-[ready=true]:opacity-100"
               >
-                <CabinScene orientation={orientation} running={visible} onReady={onReady} />
+                <CabinScene
+                  model={model}
+                  orientation={orientation}
+                  running={visible}
+                  onReady={onReady}
+                />
               </div>
             </Suspense>
           </ErrorBoundary>
           <p
             id={hintId}
-            className="pointer-events-none absolute inset-x-0 top-20 text-center eyebrow text-mist"
+            className={[
+              'pointer-events-none absolute inset-x-0 text-center eyebrow text-mist',
+              suite ? 'top-36' : 'top-20',
+            ].join(' ')}
           >
             {ready ? (
               <>
@@ -97,8 +128,8 @@ export function CabinViewer() {
         </div>
       )}
 
-      {webgl && (
-        <div className="absolute inset-x-4 top-4 flex justify-end sm:inset-x-6 sm:top-6">
+      <div className="absolute inset-x-4 top-4 flex flex-col items-end gap-1.5 sm:inset-x-6 sm:top-6">
+        {webgl && (
           <Button
             arrow={inside ? 'back' : 'forward'}
             onClick={toggle}
@@ -108,15 +139,40 @@ export function CabinViewer() {
           >
             {inside ? 'Back to plan' : 'Enter cabin'}
           </Button>
-        </div>
-      )}
+        )}
+        {suite && (
+          <div className="flex flex-wrap justify-end gap-1.5">
+            <SegmentedControl
+              label="Bed layout"
+              options={BED_OPTIONS}
+              value={beds}
+              onChange={setBeds}
+              className="bg-void/60 backdrop-blur-md"
+            />
+            <button
+              type="button"
+              aria-pressed={cupola}
+              onClick={() => {
+                setCupola((on) => !on);
+              }}
+              className="group inline-flex min-h-11 items-center gap-2.5 rounded-pill border hairline bg-void/60 px-4 text-small text-mist backdrop-blur-md transition-colors duration-(--duration-ui) ease-out-quart hover:text-bone aria-pressed:text-bone"
+            >
+              <span
+                aria-hidden="true"
+                className="size-2 rounded-full border border-mist transition-colors duration-(--duration-ui) group-aria-pressed:border-ion group-aria-pressed:bg-ion"
+              />
+              Floor cupola
+            </button>
+          </div>
+        )}
+      </div>
 
       {showScene && (
         <ul
           aria-label="Look at"
           className="absolute inset-x-4 bottom-4 flex flex-wrap justify-center gap-2 sm:bottom-6"
         >
-          {CABIN_SPOTS.map((spot) => (
+          {model.spots.map((spot) => (
             <li key={spot.id}>
               <button
                 type="button"
