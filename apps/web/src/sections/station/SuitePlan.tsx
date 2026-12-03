@@ -53,6 +53,8 @@ const DOOR = { from: 1.38, to: 2.16 } as const;
 const BATH_EDGE = { u: -0.84, v: 1.45 } as const;
 const BED_V = 2.6;
 const TABLE_V = 3.15;
+/** The private cupola: seven panes set into the floor between the beds. */
+const CUPOLA = { u: 0, v: 1.85, radius: 0.65, centre: 0.26 } as const;
 /** The table slides to the middle of the free floor when the double bed is in. */
 const TABLE_U: Record<BedLayout, number> = { twin: 0, double: 0.8 };
 
@@ -97,7 +99,39 @@ function Chair({ back }: { back: 'left' | 'right' }) {
   );
 }
 
-export function SuitePlan({ beds, className }: { beds: BedLayout; className?: string }) {
+function Cupola() {
+  const corners = Array.from({ length: 6 }, (_, i) => {
+    const a = rad(30 + i * 60);
+    return [Math.cos(a), Math.sin(a)] as const;
+  });
+  const outer = corners
+    .map(([x, y]) => `${(x * m(CUPOLA.radius)).toFixed(1)} ${(y * m(CUPOLA.radius)).toFixed(1)}`)
+    .join(' L ');
+  const inner = m(CUPOLA.centre);
+  return (
+    <>
+      <circle r={m(CUPOLA.radius) + 10} className="stroke-hull" />
+      <path d={`M ${outer} Z`} className="fill-ion/10 stroke-ion" />
+      <circle r={inner} className="fill-ion/10 stroke-ion" />
+      {corners.map(([x, y]) => (
+        <path
+          key={`${x.toFixed(2)}${y.toFixed(2)}`}
+          d={`M ${(x * inner).toFixed(1)} ${(y * inner).toFixed(1)} L ${(x * m(CUPOLA.radius)).toFixed(1)} ${(y * m(CUPOLA.radius)).toFixed(1)}`}
+          className="stroke-ion"
+        />
+      ))}
+    </>
+  );
+}
+
+interface SuitePlanProps {
+  beds: BedLayout;
+  /** Show the floor cupola. */
+  cupola: boolean;
+  className?: string;
+}
+
+export function SuitePlan({ beds, cupola, className }: SuitePlanProps) {
   const doorFrom = polar(DOOR.from, 0).deg;
   const doorTo = polar(DOOR.to, 0).deg;
   const bathEdge = polar(BATH_EDGE.u, 0).deg;
@@ -112,7 +146,9 @@ export function SuitePlan({ beds, className }: { beds: BedLayout; className?: st
       role="img"
       aria-label={`Plan of a Cupola Suite, eighteen square metres: a panoramic window across the whole outer wall with a table and two chairs in front of it, ${
         twin ? 'two single beds along the left and right walls' : 'a double bed along the left wall'
-      }, an open bath with a shower, a basin and a toilet, and wardrobes along the corridor wall.`}
+      }, an open bath with a shower, a basin and a toilet, and wardrobes along the corridor wall.${
+        cupola ? ' Between the beds, a cupola of seven glass panes is set into the floor.' : ''
+      }`}
       className={className}
       fill="none"
     >
@@ -221,6 +257,17 @@ export function SuitePlan({ beds, className }: { beds: BedLayout; className?: st
           <ellipse cx="27" rx="30" ry="21" className="stroke-haze" />
         </g>
 
+        {/* The floor cupola, looking straight down at the Earth. */}
+        <g
+          data-active={cupola}
+          className="transition-opacity duration-(--duration-reveal) ease-out-expo data-[active=false]:opacity-0"
+          aria-hidden={!cupola}
+        >
+          <g transform={place(CUPOLA.u, CUPOLA.v)}>
+            <Cupola />
+          </g>
+        </g>
+
         {/* Beds: two singles against the side walls, or one double. */}
         <g
           data-active={twin}
@@ -281,7 +328,7 @@ export function SuitePlan({ beds, className }: { beds: BedLayout; className?: st
       </g>
 
       <g fontSize={17} className="fill-mist font-mono tracking-widest uppercase">
-        <text x="400" y="248" textAnchor="middle" className="fill-haze">
+        <text x="400" y="272" textAnchor="middle" className="fill-haze">
           Corridor
         </text>
         <g transform={place(0.3, 0.98)}>
@@ -306,6 +353,16 @@ export function SuitePlan({ beds, className }: { beds: BedLayout; className?: st
         >
           <g transform={place(-1.68, BED_V + 0.3)}>
             <text textAnchor="middle">Double</text>
+          </g>
+        </g>
+        <g
+          data-active={cupola}
+          className="transition-opacity duration-(--duration-reveal) ease-out-expo data-[active=false]:opacity-0"
+        >
+          <g transform={place(CUPOLA.u, CUPOLA.v + CUPOLA.radius + 0.25)}>
+            <text textAnchor="middle" fontSize={14} className="fill-ion">
+              Floor cupola
+            </text>
           </g>
         </g>
         <text x="400" y="806" textAnchor="middle" className="fill-solar-soft">
