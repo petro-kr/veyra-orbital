@@ -7,7 +7,7 @@ interface TextAreaFieldProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaEle
   hint?: string | undefined;
   error?: string | undefined;
   optional?: boolean;
-  ref?: Ref<HTMLTextAreaElement>;
+  ref?: Ref<HTMLTextAreaElement> | undefined;
 }
 
 /** A labelled multi-line input with the same look as TextField. */

@@ -4,7 +4,7 @@ import { FieldMessage } from './FieldMessage';
 interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'type'> {
   children: ReactNode;
   error?: string | undefined;
-  ref?: Ref<HTMLInputElement>;
+  ref?: Ref<HTMLInputElement> | undefined;
 }
 
 /** A native checkbox restyled in place, so keyboard and form behaviour stay native. */
