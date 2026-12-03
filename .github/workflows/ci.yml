@@ -14,9 +14,23 @@ permissions:
 
 jobs:
   check:
-    name: Typecheck, lint, build
+    name: Typecheck, lint, test, build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: veyra
+          POSTGRES_PASSWORD: veyra
+          POSTGRES_DB: veyra
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U veyra -d veyra"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
     steps:
       - uses: actions/checkout@v4
 
@@ -37,6 +51,9 @@ jobs:
 
       - name: Formatting
         run: pnpm format:check
+
+      - name: API tests
+        run: pnpm test
 
       - name: Build
         run: pnpm build

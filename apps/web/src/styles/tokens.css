@@ -94,6 +94,7 @@
   --container-caption: 36ch;
   --container-headline: 18ch; /* section headlines wrap into 2–3 balanced lines */
   --container-hero-lead: 40ch;
+  --container-form: 46rem; /* the reservation card */
   --container-page: 90rem; /* 1440px */
 
   --breakpoint-*: initial;

@@ -24,6 +24,18 @@ export function scrollToHash(hash: string): void {
 }
 
 /**
+ * Brings an element back into view if it sits above the header or low on the
+ * screen, e.g. the top of a form whose previous step was taller than the next.
+ */
+export function revealElement(element: HTMLElement): void {
+  const { top } = element.getBoundingClientRect();
+  const header = 96; // the overlaid site header plus a little air
+  if (top >= header && top <= window.innerHeight * 0.6) return;
+  if (instance) instance.scrollTo(element, { offset: -header - 24, duration: 0.9 });
+  else window.scrollBy({ top: top - header - 24 });
+}
+
+/**
  * Smooth scroll for the whole page, driven by the GSAP ticker so ScrollTrigger
  * and Lenis read the same frame. Not created at all under reduced motion:
  * the browser's own scroll is the most predictable thing we can offer.

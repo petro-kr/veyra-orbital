@@ -65,6 +65,7 @@ export function MissionCard({ mission, index }: { mission: Mission; index: numbe
 
       <ButtonLink
         href="#reserve"
+        data-reserve-tier={mission.id}
         variant={featured ? 'primary' : 'ghost'}
         arrow
         aria-label={`Reserve a seat on ${mission.name}`}

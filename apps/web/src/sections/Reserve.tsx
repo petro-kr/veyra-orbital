@@ -1,14 +1,29 @@
-import { useRef } from 'react';
-import { ButtonLink } from '@/components/ui/ButtonLink';
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { Button } from '@/components/ui/Button';
+import { useInView } from '@/lib/useInView';
+import { useReserveIntent } from '@/lib/useReserveIntent';
 import { useRevealOnScroll } from '@/lib/useRevealOnScroll';
+
+const RESERVATIONS_EMAIL = 'reservations@veyra.example';
+
+// The form, React Hook Form and Motion are fetched as the reader approaches.
+const loadFlow = () => import('@/features/reserve/ReserveFlow');
+const ReserveFlow = lazy(() => loadFlow().then((module) => ({ default: module.ReserveFlow })));
 
 /**
  * The closing call to action and the anchor every "Reserve a seat" link points
- * to. The multi-step reservation flow will mount here in the next stage.
+ * to. The button opens the multi-step reservation form in place.
  */
 export function Reserve() {
   const root = useRef<HTMLElement>(null);
+  const near = useInView(root, { rootMargin: '100% 0px', once: true });
+  const { open, tier, openFlow } = useReserveIntent();
   useRevealOnScroll(root);
+
+  useEffect(() => {
+    if (near) void loadFlow();
+  }, [near]);
 
   return (
     <section
@@ -33,10 +48,43 @@ export function Reserve() {
           Choose a mission date and a cabin, and a reservation advisor will be in touch within a
           day. A 10% deposit holds your seat.
         </p>
-        <div data-reveal className="col-span-12">
-          <ButtonLink href="mailto:reservations@veyra.example" arrow>
-            Reserve a seat
-          </ButtonLink>
+        <div data-reveal className="col-span-12 w-full max-w-form">
+          {open ? (
+            <div className="rounded-lg border hairline bg-abyss/85 p-5 text-left backdrop-blur-md sm:p-8 md:p-10">
+              <ErrorBoundary
+                fallback={
+                  <p role="alert" className="text-body text-mist">
+                    The reservation form didn’t load. Write to{' '}
+                    <a className="text-bone underline" href={`mailto:${RESERVATIONS_EMAIL}`}>
+                      {RESERVATIONS_EMAIL}
+                    </a>{' '}
+                    and an advisor will hold your seat.
+                  </p>
+                }
+              >
+                <Suspense
+                  fallback={
+                    <p role="status" className="min-h-96 eyebrow text-haze">
+                      Loading the 2031 schedule…
+                    </p>
+                  }
+                >
+                  <ReserveFlow initialTier={tier} />
+                </Suspense>
+              </ErrorBoundary>
+            </div>
+          ) : (
+            <Button
+              variant="primary"
+              size="md"
+              arrow="forward"
+              onClick={() => {
+                openFlow();
+              }}
+            >
+              Reserve a seat
+            </Button>
+          )}
         </div>
       </div>
     </section>

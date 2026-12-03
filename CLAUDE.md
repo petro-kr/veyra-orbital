@@ -10,20 +10,22 @@ Read this file before every task. If a request conflicts with it, say so before 
 
 ```
 apps/web         Vite + React 19 + TypeScript (strict) + Tailwind v4 — the landing page and the reservation flow
-apps/api         Fastify + TypeScript + Drizzle ORM — REST API, PostgreSQL on Neon
+apps/api         Fastify + TypeScript + Drizzle ORM — REST API, PostgreSQL (Docker locally, any hosted Postgres such as Neon in production)
 packages/shared  Zod schemas and domain constants shared by web and api (single source of truth)
 ```
 
 Commands (run from the repo root):
 
-| Task                 | Command          |
-| -------------------- | ---------------- |
-| Install              | `pnpm install`   |
-| Dev (web + api)      | `pnpm dev`       |
-| Typecheck everything | `pnpm typecheck` |
-| Lint                 | `pnpm lint`      |
-| Format               | `pnpm format`    |
-| Build                | `pnpm build`     |
+| Task                 | Command                                     |
+| -------------------- | ------------------------------------------- |
+| Install              | `pnpm install`                              |
+| Database (Docker)    | `docker compose up -d` then `pnpm db:setup` |
+| Dev (web + api)      | `pnpm dev`                                  |
+| Typecheck everything | `pnpm typecheck`                            |
+| Lint                 | `pnpm lint`                                 |
+| API tests            | `pnpm test` (needs the database running)    |
+| Format               | `pnpm format`                               |
+| Build                | `pnpm build`                                |
 
 Before saying a task is done, run `pnpm typecheck && pnpm lint` and report the result honestly.
 
@@ -36,6 +38,7 @@ Before saying a task is done, run `pnpm typecheck && pnpm lint` and report the r
 - No default exports except where a tool requires it (Vite config, lazy routes).
 - Keep components dumb; side effects (fetch, GSAP timelines) go in hooks. Clean up every GSAP timeline, ScrollTrigger and R3F resource on unmount (`gsap.context().revert()`, `useGSAP`).
 - Heavy things are lazy: the 3D centrepiece and the reservation flow are code-split with `React.lazy`. The hero must render without waiting for WebGL.
+- Schema changes: edit `apps/api/src/db/schema.ts`, run `pnpm --filter @veyra/api db:generate`, commit the SQL in `apps/api/drizzle/`. Never edit an applied migration.
 - API: every route has a Zod-validated body, returns typed JSON, and errors have the shape `{ error: { code, message, fields? } }`. Secrets only via env, validated at boot.
 - Commits: small, one idea each, Conventional Commits (`feat(web): …`, `fix(api): …`, `chore: …`). Never squash history.
 
