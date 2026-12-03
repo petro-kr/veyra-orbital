@@ -57,7 +57,7 @@ const tierAndGuests = reservationShape.pick({ tier: true, guests: true });
 export const reservationSchema = reservationShape.refine(
   (value) => value.guests <= maxGuestsFor(value.tier),
   {
-    message: 'This cabin sleeps one guest',
+    error: 'This cabin sleeps one guest',
     path: ['guests'],
     // Check the cabin size as soon as tier and guests are valid, even while
     // later steps of the form are still empty.
