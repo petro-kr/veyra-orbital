@@ -17,7 +17,7 @@ export function SiteHeader() {
     <header
       data-scrolled={scrolled}
       data-hidden={hidden}
-      className="group/header fixed inset-x-0 top-0 z-30 animate-fade-in transition-[transform,background-color,border-color] duration-(--duration-reveal) ease-out-expo data-[hidden=true]:-translate-y-full"
+      className="group/header fixed inset-x-0 top-0 z-30 animate-fade-in transition-[transform,background-color,border-color] duration-(--duration-reveal) ease-out-expo data-[hidden=true]:not-focus-within:-translate-y-full"
     >
       <div
         aria-hidden="true"
