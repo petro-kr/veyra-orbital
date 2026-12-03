@@ -1,0 +1,101 @@
+/*
+ * VEYRA ORBITAL design tokens.
+ * Tailwind v4 reads @theme and generates utilities from it
+ * (e.g. --color-bone → text-bone, --text-display-lg → text-display-lg).
+ * Components must use these tokens instead of raw values. See CLAUDE.md.
+ */
+
+@theme {
+  /* ---------- Colour ---------- */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-void: #05070c; /* page background */
+  --color-abyss: #0b0f17; /* raised surfaces */
+  --color-deep: #121826; /* hover / pressed surfaces */
+  --color-hull: #263042; /* borders & dividers */
+
+  --color-bone: #efe9df; /* primary text  — 16.6:1 on void */
+  --color-mist: #a8a59e; /* secondary     —  8.0:1 on void */
+  --color-haze: #75736e; /* tertiary      —  4.5:1 on void */
+
+  --color-solar: #e8a466; /* the one accent */
+  --color-solar-soft: #f3c79c;
+  --color-ion: #7fa7d9; /* atmosphere glow, data */
+
+  --color-danger: #ec7a6f;
+  --color-ok: #8acba5;
+
+  /* ---------- Typography ---------- */
+  --font-*: initial;
+  --font-display: 'Instrument Serif', 'Iowan Old Style', 'Times New Roman', ui-serif, serif;
+  --font-sans:
+    'Inter Tight Variable', 'Inter Tight', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Fluid scale: min at 375px, max at 1920px. */
+  --text-*: initial;
+  --text-display-xl: clamp(3.5rem, 1.85rem + 7.05vw, 10.5rem);
+  --text-display-xl--line-height: 0.92;
+  --text-display-xl--letter-spacing: -0.025em;
+  --text-display-lg: clamp(2.75rem, 1.68rem + 4.55vw, 7rem);
+  --text-display-lg--line-height: 0.96;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-md: clamp(2.25rem, 1.65rem + 2.56vw, 4.5rem);
+  --text-display-md--line-height: 1;
+  --text-display-md--letter-spacing: -0.015em;
+  --text-display-sm: clamp(1.75rem, 1.48rem + 1.13vw, 2.75rem);
+  --text-display-sm--line-height: 1.05;
+  --text-display-sm--letter-spacing: -0.01em;
+
+  --text-lead: clamp(1.125rem, 1.04rem + 0.36vw, 1.4375rem);
+  --text-lead--line-height: 1.5;
+  --text-lead--letter-spacing: -0.005em;
+  --text-body: clamp(1.0625rem, 1.03rem + 0.13vw, 1.1875rem);
+  --text-body--line-height: 1.6;
+  --text-ui: 0.9375rem;
+  --text-ui--line-height: 1.4;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.45;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.14em;
+
+  --tracking-tight: -0.02em;
+  --tracking-wide: 0.08em;
+  --tracking-widest: 0.14em;
+
+  /* ---------- Layout ---------- */
+  --spacing: 0.25rem; /* 4px base */
+  --spacing-margin: clamp(1.25rem, 0.6rem + 2.8vw, 4rem); /* page side margin */
+  --spacing-gutter: clamp(1rem, 0.8rem + 0.85vw, 1.75rem); /* grid gutter */
+  --spacing-section-sm: clamp(4rem, 3rem + 4.3vw, 8rem);
+  --spacing-section: clamp(6rem, 4.1rem + 8.1vw, 13.5rem);
+  --spacing-section-lg: clamp(8rem, 5rem + 12.8vw, 20rem);
+
+  --container-prose: 62ch;
+  --container-page: 90rem; /* 1440px */
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem; /* 640 */
+  --breakpoint-md: 48rem; /* 768 */
+  --breakpoint-lg: 64rem; /* 1024 */
+  --breakpoint-xl: 80rem; /* 1280 */
+  --breakpoint-2xl: 120rem; /* 1920 */
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+
+  /* ---------- Motion ---------- */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+
+  --duration-ui: 200ms;
+  --duration-reveal: 1000ms;
+  --duration-slow: 1400ms;
+}
