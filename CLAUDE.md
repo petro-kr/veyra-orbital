@@ -16,14 +16,14 @@ packages/shared  Zod schemas and domain constants shared by web and api (single 
 
 Commands (run from the repo root):
 
-| Task                 | Command                          |
-| -------------------- | -------------------------------- |
-| Install              | `pnpm install`                   |
-| Dev (web + api)      | `pnpm dev`                       |
-| Typecheck everything | `pnpm typecheck`                 |
-| Lint                 | `pnpm lint`                      |
-| Format               | `pnpm format`                    |
-| Build                | `pnpm build`                     |
+| Task                 | Command          |
+| -------------------- | ---------------- |
+| Install              | `pnpm install`   |
+| Dev (web + api)      | `pnpm dev`       |
+| Typecheck everything | `pnpm typecheck` |
+| Lint                 | `pnpm lint`      |
+| Format               | `pnpm format`    |
+| Build                | `pnpm build`     |
 
 Before saying a task is done, run `pnpm typecheck && pnpm lint` and report the result honestly.
 
@@ -55,17 +55,17 @@ Tokens live in `apps/web/src/styles/tokens.css` (Tailwind v4 `@theme`). **Use to
 
 Dark, nearly monochrome, with one warm accent. Colour is used sparingly so that imagery and light carry the mood.
 
-| Token          | Role                                                        |
-| -------------- | ----------------------------------------------------------- |
-| `void`         | Page background, deep blue-black                            |
-| `abyss`        | Raised surfaces, cards                                      |
-| `hull`         | Borders, dividers (always at low opacity)                   |
-| `bone`         | Primary text, warm off-white (never pure #fff)              |
-| `mist`         | Secondary text                                              |
-| `haze`         | Tertiary text, captions, disabled                           |
-| `solar`        | Single accent: CTAs, focus, key highlights. Use rarely.     |
-| `ion`          | Cool secondary, for atmosphere glow and data only           |
-| `danger`/`ok`  | Form states only                                            |
+| Token         | Role                                                    |
+| ------------- | ------------------------------------------------------- |
+| `void`        | Page background, deep blue-black                        |
+| `abyss`       | Raised surfaces, cards                                  |
+| `hull`        | Borders, dividers (always at low opacity)               |
+| `bone`        | Primary text, warm off-white (never pure #fff)          |
+| `mist`        | Secondary text                                          |
+| `haze`        | Tertiary text, captions, disabled                       |
+| `solar`       | Single accent: CTAs, focus, key highlights. Use rarely. |
+| `ion`         | Cool secondary, for atmosphere glow and data only       |
+| `danger`/`ok` | Form states only                                        |
 
 Text contrast must pass WCAG AA (4.5:1 body, 3:1 large). `haze` is for non-essential text only.
 

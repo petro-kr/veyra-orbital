@@ -13,7 +13,7 @@ export function App() {
       </header>
 
       <section className="page-grid gap-y-10">
-        <p className="eyebrow col-span-12">Low Earth orbit · 400&nbsp;km</p>
+        <p className="col-span-12 eyebrow">Low Earth orbit · 400&nbsp;km</p>
         <h1 className="col-span-12 text-display-xl lg:col-span-10">
           Seven nights <em className="text-solar-soft">above</em> everything.
         </h1>
@@ -23,7 +23,7 @@ export function App() {
         </p>
       </section>
 
-      <footer className="page-container hairline flex flex-wrap items-center justify-between gap-4 border-t pt-6">
+      <footer className="page-container flex flex-wrap items-center justify-between gap-4 border-t hairline pt-6">
         <span className="text-small text-haze">© {new Date().getFullYear()} Veyra Orbital</span>
         <span className="eyebrow">Foundation build</span>
       </footer>
