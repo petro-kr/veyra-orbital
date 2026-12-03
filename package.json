@@ -10,6 +10,8 @@
     "dev": "pnpm --parallel --filter \"./apps/*\" dev",
     "dev:web": "pnpm --filter @veyra/web dev",
     "dev:api": "pnpm --filter @veyra/api dev",
+    "db:setup": "pnpm --filter @veyra/api db:setup",
+    "db:migrate": "pnpm --filter @veyra/api db:migrate",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint . --max-warnings=0",
