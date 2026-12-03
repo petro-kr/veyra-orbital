@@ -1,8 +1,11 @@
 import { SiteHeader } from './components/SiteHeader';
+import { useLenis } from './lib/useLenis';
 import { Hero } from './sections/Hero';
 import { Intro } from './sections/Intro';
 
 export function App() {
+  useLenis();
+
   return (
     <>
       <a
