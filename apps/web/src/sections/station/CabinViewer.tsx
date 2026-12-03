@@ -1,11 +1,13 @@
 import { lazy, Suspense, useCallback, useId, useMemo, useRef, useState } from 'react';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Button } from '@/components/ui/Button';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useDragRotate } from '@/lib/useDragRotate';
 import { useInView } from '@/lib/useInView';
 import { supportsWebGL } from '@/lib/webglSupport';
 import { CABIN_SPOTS, CABIN_START } from './cabin';
 import { CabinPlan } from './CabinPlan';
+import { type BedLayout, SuitePlan } from './SuitePlan';
 
 const loadScene = () => import('./CabinScene');
 // three.js is fetched on the first "Enter cabin" (or when the pointer heads for it).
@@ -13,17 +15,34 @@ const CabinScene = lazy(() => loadScene().then((module) => ({ default: module.Ca
 
 type Mode = 'plan' | 'inside';
 
+/** The cabins that have a drawn plan. */
+export type PlannedCabin = 'aurora' | 'cupola-suite';
+
+const BED_OPTIONS = [
+  { value: 'twin', label: 'Twin' },
+  { value: 'double', label: 'Double' },
+] as const satisfies readonly { value: BedLayout; label: string }[];
+
 /**
  * The Aurora cabin in two modes: the 1:40 plan, and a 3D view from the door
  * that you can look around with a mouse, a touchpad, a finger or the arrow
- * keys. Without WebGL only the plan is offered.
+ * keys. Without WebGL only the plan is offered. The Cupola Suite has a plan
+ * only for now, with a switch between two single beds and one double.
  */
-export function CabinViewer() {
+export function CabinViewer({ cabin }: { cabin: PlannedCabin }) {
   const frame = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLDivElement>(null);
   const hintId = useId();
   const [mode, setMode] = useState<Mode>('plan');
   const [ready, setReady] = useState(false);
+  const [beds, setBeds] = useState<BedLayout>('twin');
+  // Switching cabins always lands on the plan.
+  const [shownCabin, setShownCabin] = useState(cabin);
+  if (shownCabin !== cabin) {
+    setShownCabin(cabin);
+    setMode('plan');
+    setReady(false);
+  }
   const webgl = useMemo(() => supportsWebGL(), []);
   const visible = useInView(frame);
   const { orientation, handlers } = useDragRotate(view, {
@@ -36,7 +55,8 @@ export function CabinViewer() {
     setReady(true);
   }, []);
 
-  const inside = mode === 'inside';
+  const suite = cabin === 'cupola-suite';
+  const inside = mode === 'inside' && !suite;
   const showScene = inside && ready;
 
   const toggle = () => {
@@ -55,7 +75,11 @@ export function CabinViewer() {
         data-hidden={showScene}
         className="absolute inset-0 transition-opacity duration-(--duration-reveal) ease-out-expo data-[hidden=true]:opacity-0"
       >
-        <CabinPlan className="size-full" />
+        {suite ? (
+          <SuitePlan beds={beds} className="size-full" />
+        ) : (
+          <CabinPlan className="size-full" />
+        )}
       </div>
 
       {inside && (
@@ -97,7 +121,19 @@ export function CabinViewer() {
         </div>
       )}
 
-      {webgl && (
+      {suite && (
+        <div className="absolute inset-x-4 top-4 flex justify-end sm:inset-x-6 sm:top-6">
+          <SegmentedControl
+            label="Bed layout"
+            options={BED_OPTIONS}
+            value={beds}
+            onChange={setBeds}
+            className="bg-void/60 backdrop-blur-md"
+          />
+        </div>
+      )}
+
+      {webgl && !suite && (
         <div className="absolute inset-x-4 top-4 flex justify-end sm:inset-x-6 sm:top-6">
           <Button
             arrow={inside ? 'back' : 'forward'}
