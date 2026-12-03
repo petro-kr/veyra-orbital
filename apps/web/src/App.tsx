@@ -1,9 +1,13 @@
+import { SiteFooter } from './components/SiteFooter';
 import { SiteHeader } from './components/SiteHeader';
 import { useLenis } from './lib/useLenis';
 import { Hero } from './sections/Hero';
 import { Intro } from './sections/Intro';
 import { Centrepiece } from './sections/Centrepiece';
+import { Faq } from './sections/Faq';
 import { Journey } from './sections/Journey';
+import { Missions } from './sections/Missions';
+import { Reserve } from './sections/Reserve';
 import { Station } from './sections/Station';
 
 export function App() {
@@ -24,7 +28,11 @@ export function App() {
         <Journey />
         <Station />
         <Centrepiece />
+        <Missions />
+        <Faq />
+        <Reserve />
       </main>
+      <SiteFooter />
     </>
   );
 }
