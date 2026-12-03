@@ -111,8 +111,16 @@ export function Centrepiece() {
               id={hintId}
               className="pointer-events-none absolute inset-x-0 bottom-4 text-center eyebrow text-haze"
             >
-              <span className="pointer-coarse:hidden">Drag or use the arrow keys to rotate</span>
-              <span className="hidden pointer-coarse:inline">Swipe sideways to rotate</span>
+              {webgl ? (
+                <>
+                  <span className="pointer-coarse:hidden">
+                    Drag or use the arrow keys to rotate
+                  </span>
+                  <span className="hidden pointer-coarse:inline">Swipe sideways to rotate</span>
+                </>
+              ) : (
+                'Choose a module to highlight it'
+              )}
             </p>
           </div>
 
@@ -128,7 +136,10 @@ export function Centrepiece() {
                     }}
                     className="group flex min-h-14 w-full items-baseline gap-5 py-3 text-left text-mist transition-colors duration-(--duration-ui) hover:text-bone aria-pressed:text-bone"
                   >
-                    <span className="eyebrow text-haze tabular-nums group-aria-pressed:text-solar">
+                    <span
+                      aria-hidden="true"
+                      className="eyebrow text-haze tabular-nums group-aria-pressed:text-solar"
+                    >
                       {String(i + 1).padStart(2, '0')}
                     </span>
                     <span className="font-display text-display-sm">{module.name}</span>

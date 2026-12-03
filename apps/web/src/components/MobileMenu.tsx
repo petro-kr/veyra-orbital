@@ -91,7 +91,7 @@ export function MobileMenu({ active }: { active: string | null }) {
                     style={{ animationDelay: `${80 + index * 60}ms` }}
                     className="flex min-h-16 animate-rise items-baseline gap-5 py-4 text-bone aria-[current=location]:text-solar-soft"
                   >
-                    <span className="eyebrow text-solar tabular-nums">
+                    <span aria-hidden="true" className="eyebrow text-solar tabular-nums">
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     <span className="font-display text-display-sm">{item.label}</span>
@@ -105,7 +105,7 @@ export function MobileMenu({ active }: { active: string | null }) {
             <ButtonLink href="#reserve" onClick={go('#reserve')} arrow className="w-full">
               Reserve a seat
             </ButtonLink>
-            <p className="eyebrow text-haze">Low Earth orbit · 400&nbsp;km · First flights 2031</p>
+            <p className="eyebrow text-haze">400&nbsp;km · First flights 2031</p>
           </div>
         </div>
       </dialog>

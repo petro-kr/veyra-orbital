@@ -129,7 +129,11 @@ function JourneyRail() {
 function StaticJourney({ viewBox }: { viewBox: string }) {
   return (
     <div className="page-grid gap-y-section-sm pt-section-sm pb-section">
-      <JourneyDiagram viewBox={viewBox} complete className="col-span-12 h-auto w-full" />
+      <JourneyDiagram
+        viewBox={viewBox}
+        complete
+        className="col-span-12 h-auto w-full fade-bottom"
+      />
       <ol className="col-span-12 border-t hairline">
         {STAGES.map((stage, i) => (
           <li

@@ -167,3 +167,8 @@
       transparent 70%
     );
 }
+
+/* Lets a drawing dissolve into the page instead of ending on a hard edge. */
+@utility fade-bottom {
+  mask-image: linear-gradient(to bottom, black 65%, transparent);
+}

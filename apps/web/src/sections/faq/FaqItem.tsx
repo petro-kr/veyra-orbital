@@ -30,7 +30,10 @@ export function FaqItem({ index, question, answer }: FaqItemProps) {
           }}
           className="group grid min-h-16 w-full grid-cols-[3rem_1fr_auto] items-baseline gap-x-4 py-6 text-left md:grid-cols-[5rem_1fr_auto]"
         >
-          <span className="eyebrow text-haze tabular-nums group-aria-expanded:text-solar">
+          <span
+            aria-hidden="true"
+            className="eyebrow text-haze tabular-nums group-aria-expanded:text-solar"
+          >
             {String(index + 1).padStart(2, '0')}
           </span>
           <span className="text-lead text-bone">{question}</span>
