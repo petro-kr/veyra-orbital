@@ -7,9 +7,10 @@ import {
   reservationSchema,
 } from '@veyra/shared';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { type DefaultValues, FormProvider, type Path, useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/Button';
+import { revealElement } from '@/lib/useLenis';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 import { DetailsStep } from './DetailsStep';
 import { FlightStep } from './FlightStep';
@@ -63,8 +64,8 @@ export function ReserveFlow({ initialTier }: { initialTier?: MissionTier | undef
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [submitError, setSubmitError] = useState<RequestError | null>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const moved = useRef(false);
+  // The flow replaces the button that opened it, so the first heading takes focus too.
+  const moved = useRef(true);
 
   const form = useForm<ReservationDraft, unknown, ReservationInput>({
     resolver: zodResolver(reservationSchema),
@@ -72,12 +73,6 @@ export function ReserveFlow({ initialTier }: { initialTier?: MissionTier | undef
     mode: 'onTouched',
   });
   const { handleSubmit, trigger, setError, getValues, setValue, reset, formState } = form;
-
-  // The flow replaces the button that opened it: take focus so keyboard and
-  // screen reader users land on the first question.
-  useEffect(() => {
-    heading.current?.focus({ preventScroll: true });
-  }, []);
 
   // A mission card clicked while the form is already open picks that tier.
   useEffect(() => {
@@ -132,11 +127,17 @@ export function ReserveFlow({ initialTier }: { initialTier?: MissionTier | undef
     setStep(0);
   };
 
-  // Move focus to the new heading once the previous step has faded out, so
-  // screen readers announce it and keyboard users continue from the top.
-  const focusHeading = () => {
-    if (moved.current) heading.current?.focus({ preventScroll: true });
-  };
+  // Each step's heading mounts only after the previous step has faded out
+  // (AnimatePresence mode="wait"), so focus it from its ref: screen readers
+  // announce the new step, keyboard users continue from its top, and the card
+  // scrolls back into view when the previous step was taller.
+  const focusOnMount = useCallback((node: HTMLHeadingElement | null) => {
+    if (node && moved.current) {
+      moved.current = false;
+      node.focus({ preventScroll: true });
+      revealElement(node);
+    }
+  }, []);
 
   const offset = reducedMotion ? 0 : 24 * direction;
   const variants = {
@@ -163,7 +164,7 @@ export function ReserveFlow({ initialTier }: { initialTier?: MissionTier | undef
       >
         {!reservation && <StepProgress current={step} />}
 
-        <AnimatePresence mode="wait" initial={false} onExitComplete={focusHeading}>
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={reservation ? 'done' : step}
             variants={variants}
@@ -177,12 +178,12 @@ export function ReserveFlow({ initialTier }: { initialTier?: MissionTier | undef
                 reservation={reservation}
                 firstName={getValues('contact.firstName')}
                 onReset={startOver}
-                headingRef={heading}
+                headingRef={focusOnMount}
               />
             ) : (
               <>
                 <h3
-                  ref={heading}
+                  ref={focusOnMount}
                   id="reserve-step-title"
                   tabIndex={-1}
                   className="text-display-sm text-bone focus-visible:outline-none"
@@ -214,7 +215,9 @@ export function ReserveFlow({ initialTier }: { initialTier?: MissionTier | undef
               {step > 0 ? (
                 <Button
                   arrow="back"
-                  onClick={() => { goTo(step - 1); }}
+                  onClick={() => {
+                    goTo(step - 1);
+                  }}
                   disabled={formState.isSubmitting}
                 >
                   Back
@@ -224,6 +227,9 @@ export function ReserveFlow({ initialTier }: { initialTier?: MissionTier | undef
               )}
               {step < LAST_STEP ? (
                 <Button
+                  // Distinct keys: otherwise React turns this very node into the submit
+                  // button when the last step appears, and the browser submits the form.
+                  key="continue"
                   variant="primary"
                   size="md"
                   arrow="forward"
@@ -234,6 +240,7 @@ export function ReserveFlow({ initialTier }: { initialTier?: MissionTier | undef
                 </Button>
               ) : (
                 <Button
+                  key="submit"
                   type="submit"
                   variant="primary"
                   size="md"
