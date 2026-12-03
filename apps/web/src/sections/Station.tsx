@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
-import { CABINS } from '@veyra/shared';
+import { CABINS, type CabinType } from '@veyra/shared';
 import { Picture } from '@/components/ui/Picture';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 import { useRevealOnScroll } from '@/lib/useRevealOnScroll';
-import { CabinViewer, type PlannedCabin } from './station/CabinViewer';
+import { CabinViewer } from './station/CabinViewer';
 import { StationFeature } from './station/StationFeature';
 import { useMaskReveal } from './station/useMaskReveal';
 
@@ -23,14 +23,11 @@ const DAY = [
   { time: '22:40', title: 'The night pass', note: 'Cities, storms and, some nights, aurora.' },
 ] as const;
 
-const PLANNED: readonly string[] = ['aurora', 'cupola-suite'] satisfies PlannedCabin[];
-const isPlanned = (id: string): id is PlannedCabin => PLANNED.includes(id);
-
 /** Chapter 03: cabins, views, experiences, in the alternating split pattern. */
 export function Station() {
   const root = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
-  const [plan, setPlan] = useState<PlannedCabin>('aurora');
+  const [plan, setPlan] = useState<CabinType>('aurora');
   useRevealOnScroll(root);
   useMaskReveal(root, reducedMotion);
 
@@ -77,7 +74,6 @@ export function Station() {
         </p>
         <dl data-reveal className="border-t hairline">
           {CABINS.map((cabin) => {
-            const planned = isPlanned(cabin.id);
             const shown = cabin.id === plan;
             return (
               <div
@@ -85,23 +81,19 @@ export function Station() {
                 className="relative flex items-baseline justify-between gap-4 border-b hairline py-4"
               >
                 <dt className="font-display text-display-sm text-bone">
-                  {planned ? (
-                    <button
-                      type="button"
-                      aria-pressed={shown}
-                      onClick={() => {
-                        if (isPlanned(cabin.id)) setPlan(cabin.id);
-                      }}
-                      className="group/plan text-left after:absolute after:inset-0 after:content-['']"
-                    >
-                      {cabin.name}
-                      <span className="ml-3 align-middle eyebrow text-haze transition-colors duration-(--duration-ui) group-hover/plan:text-mist group-aria-pressed/plan:text-solar">
-                        {shown ? 'On plan' : 'View plan'}
-                      </span>
-                    </button>
-                  ) : (
-                    cabin.name
-                  )}
+                  <button
+                    type="button"
+                    aria-pressed={shown}
+                    onClick={() => {
+                      setPlan(cabin.id);
+                    }}
+                    className="group/plan text-left after:absolute after:inset-0 after:content-['']"
+                  >
+                    {cabin.name}
+                    <span className="ml-3 align-middle eyebrow text-haze transition-colors duration-(--duration-ui) group-hover/plan:text-mist group-aria-pressed/plan:text-solar">
+                      {shown ? 'On plan' : 'View plan'}
+                    </span>
+                  </button>
                 </dt>
                 <dd className="font-mono text-small text-mist tabular-nums">
                   {cabin.area}&nbsp;m² · {cabin.guests}&nbsp;{cabin.guests > 1 ? 'guests' : 'guest'}
