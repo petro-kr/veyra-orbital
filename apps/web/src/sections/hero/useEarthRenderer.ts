@@ -15,6 +15,11 @@ const DAWN_DURATION = 4.2;
 /** Cap on rendered pixels: the scene is soft, so CSS upscaling is invisible. */
 const MAX_PIXELS = 2_000_000;
 const MAX_DPR = 1.5;
+/** Frames averaged before deciding the GPU is struggling, and the frame time that means it is. */
+const SAMPLE_FRAMES = 45;
+const SLOW_FRAME_MS = 24;
+/** Lowest render scale; below this the soft scene starts to look blurry. */
+const MIN_SCALE = 0.5;
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
@@ -24,6 +29,16 @@ function horizonFor(width: number, height: number): number {
   if (aspect < 0.8) return -0.5;
   if (aspect < 1.3) return -0.48;
   return -0.46;
+}
+
+/**
+ * Software rasterisers (GPU blocklisted, virtual machines, headless audits) draw this shader
+ * on the CPU and block the main thread for hundreds of milliseconds a frame.
+ */
+function isSoftwareRenderer(gl: WebGLRenderingContext): boolean {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const renderer: unknown = gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+  return typeof renderer === 'string' && /swiftshader|llvmpipe|softpipe|software/i.test(renderer);
 }
 
 /**
@@ -60,6 +75,9 @@ export function useEarthRenderer(
       return;
     }
 
+    // A still frame, like reduced motion, when there is no real GPU to animate it.
+    const still = reducedMotion || isSoftwareRenderer(gl);
+
     const uResolution = program.uniform('u_resolution');
     const uTime = program.uniform('u_time');
     const uDawn = program.uniform('u_dawn');
@@ -70,12 +88,16 @@ export function useEarthRenderer(
     let visible = true;
     let ready = false;
     let start = performance.now();
+    // Render scale, lowered step by step while frames stay slow on weaker GPUs.
+    let scale = 1;
+    let sampled = 0;
+    let sampleStart = 0;
     // A fixed moment of the drift, so the reduced-motion still frame is always the same.
     const STILL_TIME = 40;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      let dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+      let dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR) * scale;
       const pixels = rect.width * rect.height * dpr * dpr;
       if (pixels > MAX_PIXELS) dpr *= Math.sqrt(MAX_PIXELS / pixels);
       const width = Math.max(1, Math.round(rect.width * dpr));
@@ -91,10 +113,10 @@ export function useEarthRenderer(
 
     const render = (now: number) => {
       const elapsed = (now - start) / 1000;
-      const dawn = reducedMotion ? 1 : easeOutCubic(Math.min(elapsed / DAWN_DURATION, 1));
-      gl.uniform1f(uTime, reducedMotion ? STILL_TIME : STILL_TIME + elapsed);
+      const dawn = still ? 1 : easeOutCubic(Math.min(elapsed / DAWN_DURATION, 1));
+      gl.uniform1f(uTime, still ? STILL_TIME : STILL_TIME + elapsed);
       gl.uniform1f(uDawn, dawn);
-      gl.uniform1f(uScroll, reducedMotion ? 0 : scrollProgress.current);
+      gl.uniform1f(uScroll, still ? 0 : scrollProgress.current);
       program.draw();
       if (!ready) {
         ready = true;
@@ -102,22 +124,38 @@ export function useEarthRenderer(
       }
     };
 
+    const adapt = (now: number) => {
+      if (scale <= MIN_SCALE) return;
+      if (sampled === 0) sampleStart = now;
+      sampled += 1;
+      if (sampled <= SAMPLE_FRAMES) return;
+      const average = (now - sampleStart) / SAMPLE_FRAMES;
+      sampled = 0;
+      if (average > SLOW_FRAME_MS) {
+        scale = Math.max(MIN_SCALE, scale * 0.75);
+        resize();
+      }
+    };
+
     const loop = (now: number) => {
       render(now);
+      adapt(now);
       frame = requestAnimationFrame(loop);
     };
 
     const play = () => {
-      if (reducedMotion || frame || !visible || document.hidden) return;
+      if (still || frame || !visible || document.hidden) return;
       frame = requestAnimationFrame(loop);
     };
     const pause = () => {
       cancelAnimationFrame(frame);
       frame = 0;
+      // A paused tab or an off-screen canvas says nothing about the GPU: start sampling afresh.
+      sampled = 0;
     };
 
     resize();
-    if (reducedMotion) {
+    if (still) {
       render(performance.now());
     } else {
       start = performance.now();

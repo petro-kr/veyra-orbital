@@ -87,15 +87,15 @@ export function Station() {
                     onClick={() => {
                       setPlan(cabin.id);
                     }}
-                    className="group/plan text-left after:absolute after:inset-0 after:content-['']"
+                    className="group/plan text-left whitespace-nowrap after:absolute after:inset-0 after:content-['']"
                   >
                     {cabin.name}
-                    <span className="ml-3 align-middle eyebrow text-haze transition-colors duration-(--duration-ui) group-hover/plan:text-mist group-aria-pressed/plan:text-solar">
+                    <span className="mt-1 block eyebrow text-haze transition-colors duration-(--duration-ui) group-hover/plan:text-mist group-aria-pressed/plan:text-solar">
                       {shown ? 'On plan' : 'View plan'}
                     </span>
                   </button>
                 </dt>
-                <dd className="font-mono text-small text-mist tabular-nums">
+                <dd className="font-mono text-small whitespace-nowrap text-mist tabular-nums">
                   {cabin.area}&nbsp;m² · {cabin.guests}&nbsp;{cabin.guests > 1 ? 'guests' : 'guest'}
                 </dd>
               </div>
