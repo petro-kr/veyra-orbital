@@ -40,7 +40,7 @@ export function TextAreaField({
         className={`${inputClass} resize-y py-3`}
         {...rest}
       />
-      <FieldMessage id={messageId} error={error} hint={hint} />
+      <FieldMessage id={messageId} error={error} hint={hint} reserve />
     </div>
   );
 }

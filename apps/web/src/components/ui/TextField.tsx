@@ -39,7 +39,7 @@ export function TextField({
         className={`${inputClass} min-h-12`}
         {...rest}
       />
-      <FieldMessage id={messageId} error={error} hint={hint} />
+      <FieldMessage id={messageId} error={error} hint={hint} reserve />
     </div>
   );
 }

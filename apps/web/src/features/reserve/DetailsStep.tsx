@@ -12,7 +12,7 @@ export function DetailsStep() {
   const contact = errors.contact;
 
   return (
-    <div className="grid gap-5 sm:grid-cols-2">
+    <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2">
       <TextField
         label="First name"
         autoComplete="given-name"
