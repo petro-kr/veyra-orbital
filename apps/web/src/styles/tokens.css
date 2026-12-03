@@ -16,9 +16,9 @@
   --color-deep: #121826; /* hover / pressed surfaces */
   --color-hull: #263042; /* borders & dividers */
 
-  --color-bone: #efe9df; /* primary text  — 16.6:1 on void */
-  --color-mist: #a8a59e; /* secondary     —  8.0:1 on void */
-  --color-haze: #75736e; /* tertiary      —  4.5:1 on void */
+  --color-bone: #efe9df; /* primary text  — 16.7:1 on void */
+  --color-mist: #a8a59e; /* secondary     —  8.2:1 on void */
+  --color-haze: #7e7c77; /* tertiary      —  4.8:1 on void, 4.6:1 on abyss */
 
   --color-solar: #e8a466; /* the one accent */
   --color-solar-soft: #f3c79c;
