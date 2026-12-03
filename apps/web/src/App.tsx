@@ -1,5 +1,6 @@
 import { SiteHeader } from './components/SiteHeader';
 import { Hero } from './sections/Hero';
+import { Intro } from './sections/Intro';
 
 export function App() {
   return (
@@ -13,6 +14,7 @@ export function App() {
       <SiteHeader />
       <main id="main">
         <Hero />
+        <Intro />
       </main>
     </>
   );
