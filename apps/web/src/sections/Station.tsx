@@ -4,7 +4,7 @@ import { Picture } from '@/components/ui/Picture';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 import { useRevealOnScroll } from '@/lib/useRevealOnScroll';
-import { CabinPlan } from './station/CabinPlan';
+import { CabinViewer } from './station/CabinViewer';
 import { StationFeature } from './station/StationFeature';
 import { useMaskReveal } from './station/useMaskReveal';
 
@@ -65,7 +65,7 @@ export function Station() {
             A room that <em>faces home.</em>
           </>
         }
-        media={<CabinPlan className="aspect-4/5 h-auto w-full" />}
+        media={<CabinViewer />}
       >
         <p data-reveal className="text-body text-mist">
           Every cabin sits on the outer ring, where gentle spin gives you a floor, a bed and a
