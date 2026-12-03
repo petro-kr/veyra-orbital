@@ -1,7 +1,13 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/server.ts'],
+  // `db/migrate` keeps its folder so its `../../drizzle` path points at apps/api/drizzle
+  // from dist/db/migrate.js exactly as it does from src/db/migrate.ts.
+  entry: {
+    server: 'src/server.ts',
+    'db/migrate': 'src/db/migrate.ts',
+    'db/seed': 'src/db/seed.ts',
+  },
   format: 'esm',
   platform: 'node',
   target: 'node22',
