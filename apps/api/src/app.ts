@@ -2,8 +2,10 @@ import cors from '@fastify/cors';
 import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
 import { type Db } from './db/client.js';
 import type { Env } from './env.js';
+import { AppError } from './errors.js';
 import { flightRoutes } from './routes/flights.js';
 import { healthRoutes } from './routes/health.js';
+import { reservationRoutes } from './routes/reservations.js';
 
 interface AppDeps {
   env: Env;
@@ -20,6 +22,11 @@ export async function buildApp({ env, db }: AppDeps): Promise<FastifyInstance> {
 
   // Thrown errors are not always FastifyErrors, so code/statusCode may be missing.
   app.setErrorHandler<Error & Partial<FastifyError>>((error, request, reply) => {
+    if (error instanceof AppError) {
+      // Expected outcomes (validation, sold out): not worth an error-level log.
+      request.log.info({ code: error.code }, error.message);
+      return reply.status(error.statusCode).send(error.toBody());
+    }
     const statusCode = error.statusCode ?? 500;
     if (statusCode >= 500) request.log.error(error);
     else request.log.info({ code: error.code }, error.message);
@@ -39,6 +46,7 @@ export async function buildApp({ env, db }: AppDeps): Promise<FastifyInstance> {
 
   await app.register(healthRoutes, { prefix: '/api' });
   await app.register(flightRoutes, { prefix: '/api', db });
+  await app.register(reservationRoutes, { prefix: '/api', db });
 
   return app;
 }
