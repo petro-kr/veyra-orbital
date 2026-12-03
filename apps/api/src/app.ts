@@ -11,7 +11,8 @@ export async function buildApp(env: Env): Promise<FastifyInstance> {
 
   await app.register(cors, { origin: env.CORS_ORIGINS, methods: ['GET', 'POST'] });
 
-  app.setErrorHandler<FastifyError>((error, _request, reply) => {
+  // Thrown errors are not always FastifyErrors, so code/statusCode may be missing.
+  app.setErrorHandler<Error & Partial<FastifyError>>((error, _request, reply) => {
     app.log.error(error);
     const statusCode = error.statusCode ?? 500;
     void reply.status(statusCode).send({
