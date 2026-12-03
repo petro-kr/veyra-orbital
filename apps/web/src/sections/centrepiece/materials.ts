@@ -1,6 +1,6 @@
 import { MathUtils, MeshStandardMaterial } from 'three';
 import { type ModuleId, MODULE_IDS } from './modules';
-import { type Palette } from './palette';
+import { type Palette } from '@/lib/threePalette';
 
 /** Every material in the station scene. Hulls are per module so each can glow on its own. */
 export function createMaterials(palette: Palette) {

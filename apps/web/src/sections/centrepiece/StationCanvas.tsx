@@ -2,9 +2,9 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
 import { useMemo } from 'react';
 import { type ModuleId } from './modules';
-import { readPalette } from './palette';
+import { readPalette } from '@/lib/threePalette';
 import { StationModel } from './StationModel';
-import { type Orientation } from './orientation';
+import { type Orientation } from '@/lib/orientation';
 
 interface StationCanvasProps {
   orientation: Orientation;

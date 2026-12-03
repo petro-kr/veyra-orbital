@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { type Group, MathUtils } from 'three';
 import { createMaterials, disposeMaterials, fadeGlow } from './materials';
 import { type ModuleId } from './modules';
-import { type Palette } from './palette';
-import { type Orientation } from './orientation';
+import { type Palette } from '@/lib/threePalette';
+import { type Orientation } from '@/lib/orientation';
 
 interface StationModelProps {
   palette: Palette;

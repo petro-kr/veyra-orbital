@@ -1,26 +1,18 @@
 import { lazy, Suspense, useCallback, useId, useMemo, useRef, useState } from 'react';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SectionHeader } from '@/components/ui/SectionHeader';
+import { useDragRotate } from '@/lib/useDragRotate';
 import { useInView } from '@/lib/useInView';
+import { supportsWebGL } from '@/lib/webglSupport';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 import { useRevealOnScroll } from '@/lib/useRevealOnScroll';
-import { type ModuleId, MODULES } from './centrepiece/modules';
+import { DEFAULT_VIEW, type ModuleId, MODULES } from './centrepiece/modules';
 import { StationFallback } from './centrepiece/StationFallback';
-import { useStationControls } from './centrepiece/useStationControls';
 
 // three.js and R3F are only fetched when the reader gets close to this section.
 const StationCanvas = lazy(() =>
   import('./centrepiece/StationCanvas').then((module) => ({ default: module.StationCanvas })),
 );
-
-function supportsWebGL(): boolean {
-  try {
-    const canvas = document.createElement('canvas');
-    return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
-  } catch {
-    return false;
-  }
-}
 
 /** Chapter 04: the station in 3D, rotatable by pointer, touch and keyboard. */
 export function Centrepiece() {
@@ -33,7 +25,10 @@ export function Centrepiece() {
   const webgl = useMemo(() => supportsWebGL(), []);
   const near = useInView(stage, { rootMargin: '100% 0px', once: true });
   const visible = useInView(stage);
-  const { orientation, handlers } = useStationControls();
+  const { orientation, handlers } = useDragRotate(stage, {
+    initial: DEFAULT_VIEW,
+    pitchLimit: 1.1,
+  });
 
   useRevealOnScroll(root);
 

@@ -1,22 +1,48 @@
-import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react';
-import { createOrientation } from './orientation';
+import {
+  type KeyboardEvent,
+  type PointerEvent,
+  type RefObject,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { createOrientation, type OrientationOptions } from './orientation';
 
 const KEY_STEP = 0.18;
 const KEYS: Partial<Record<string, [number, number]>> = {
-  ArrowLeft: [-KEY_STEP, 0],
-  ArrowRight: [KEY_STEP, 0],
-  ArrowUp: [0, -KEY_STEP],
-  ArrowDown: [0, KEY_STEP],
+  ArrowLeft: [KEY_STEP, 0],
+  ArrowRight: [-KEY_STEP, 0],
+  ArrowUp: [0, KEY_STEP],
+  ArrowDown: [0, -KEY_STEP],
 };
+/** Radians per pixel of horizontal trackpad scroll. */
+const WHEEL_SPEED = 0.004;
 
 /**
- * Rotation input for the station, independent of WebGL: pointer drag and arrow
- * keys update a shared orientation store, which the 3D scene eases towards
- * every frame. Living outside the canvas, it also drives the module buttons.
+ * Rotation input that works without WebGL: pointer drag (mouse, touchpad
+ * click-drag, touch), sideways two-finger trackpad swipes and the arrow keys
+ * update an orientation store, which a 3D scene eases towards every frame.
+ * Touch and vertical trackpad scrolling are left to the page, so the
+ * element never traps scrolling (pair it with `touch-action: pan-y`).
  */
-export function useStationControls() {
-  const [orientation] = useState(createOrientation);
+export function useDragRotate(element: RefObject<HTMLElement | null>, options: OrientationOptions) {
+  const [orientation] = useState(() => createOrientation(options));
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
+
+  // React's onWheel is passive and cannot preventDefault, so attach natively.
+  useEffect(() => {
+    const target = element.current;
+    if (!target) return;
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      orientation.rotate(-event.deltaX * WHEEL_SPEED, 0);
+    };
+    target.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      target.removeEventListener('wheel', onWheel);
+    };
+  }, [element, orientation]);
 
   const handlers = {
     onPointerDown(event: PointerEvent<HTMLElement>) {
