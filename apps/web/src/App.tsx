@@ -2,6 +2,7 @@ import { SiteHeader } from './components/SiteHeader';
 import { useLenis } from './lib/useLenis';
 import { Hero } from './sections/Hero';
 import { Intro } from './sections/Intro';
+import { Centrepiece } from './sections/Centrepiece';
 import { Journey } from './sections/Journey';
 import { Station } from './sections/Station';
 
@@ -22,6 +23,7 @@ export function App() {
         <Intro />
         <Journey />
         <Station />
+        <Centrepiece />
       </main>
     </>
   );

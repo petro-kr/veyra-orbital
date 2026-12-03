@@ -83,7 +83,7 @@ export function useJourneyScroll(scope: RefObject<HTMLElement | null>, reducedMo
           .to(caption, { autoAlpha: 1, y: 0, duration: 0.3, ease: 'power3.out' }, i + 0.05);
       });
 
-      update(0);
+      update(timeline.progress());
     },
     { scope, dependencies: [reducedMotion], revertOnUpdate: true },
   );

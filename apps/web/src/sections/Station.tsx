@@ -109,7 +109,7 @@ export function Station() {
       >
         <p data-reveal className="text-body text-mist">
           Seven panes of glass at the bottom of the station, pointed straight at the planet. Lie
-          back, and the oceans, deserts and weather slide past at eight kilometres a second.
+          back, and the oceans, deserts and weather slide past at nearly eight kilometres a second.
         </p>
         <dl data-reveal className="grid grid-cols-3 gap-x-gutter">
           {VIEW_FACTS.map((fact) => (

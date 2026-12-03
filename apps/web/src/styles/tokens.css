@@ -86,6 +86,10 @@
     var(--spacing-header) + 1.5rem
   ); /* clear air between the header and the copy */ /* room left under the hero copy for the planet's limb */
 
+  /* Explore: the 3D stage on large screens, and room for the module detail so the list never jumps. */
+  --spacing-explore: 44rem;
+  --spacing-explore-detail: 8rem;
+
   --container-prose: 62ch;
   --container-caption: 36ch;
   --container-headline: 18ch; /* section headlines wrap into 2–3 balanced lines */
