@@ -3,6 +3,7 @@ import { useLenis } from './lib/useLenis';
 import { Hero } from './sections/Hero';
 import { Intro } from './sections/Intro';
 import { Journey } from './sections/Journey';
+import { Station } from './sections/Station';
 
 export function App() {
   useLenis();
@@ -20,6 +21,7 @@ export function App() {
         <Hero />
         <Intro />
         <Journey />
+        <Station />
       </main>
     </>
   );
