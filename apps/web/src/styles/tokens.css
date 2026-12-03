@@ -119,10 +119,18 @@
   --duration-slow: 1400ms;
 
   --animate-fade-in: fade-in var(--duration-reveal) var(--ease-out-expo) both;
+  --animate-rise: rise var(--duration-reveal) var(--ease-out-expo) both;
 
   @keyframes fade-in {
     from {
       opacity: 0;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
     }
   }
 }

@@ -131,3 +131,8 @@
     display: block;
   }
 }
+
+/* Bottom padding that also clears the home indicator on notched phones. */
+@utility pb-safe {
+  padding-block-end: max(calc(var(--spacing) * 8), env(safe-area-inset-bottom));
+}
