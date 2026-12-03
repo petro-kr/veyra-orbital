@@ -1,5 +1,5 @@
 /**
- * Architectural plan of an Aurora cabin: one segment of the habitation ring,
+ * Architectural plan of a Meridian cabin, for one guest: one segment of the habitation ring,
  * seen from above, with the Earth-facing window along the curved outer wall.
  * Pure SVG on the house grid: hairlines in `hull`, furniture in `mist`,
  * the window (the point of the room) in `solar-soft`.
@@ -16,12 +16,12 @@ const at = (r: number, deg: number) =>
 const arc = (r: number, from: number, to: number) =>
   `M ${at(r, from)} A ${r} ${r} 0 0 ${from > to ? 1 : 0} ${at(r, to)}`;
 
-export function CabinPlan({ className }: { className?: string }) {
+export function MeridianPlan({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 800 1000"
       role="img"
-      aria-label="Plan of an Aurora cabin: a curved room twelve square metres in size, with a bed facing a window that runs the full width of the outer wall."
+      aria-label="Plan of a Meridian cabin: a curved room nine square metres in size, with a bed facing a window that runs the full width of the outer wall."
       className={className}
       fill="none"
     >
@@ -46,10 +46,10 @@ export function CabinPlan({ className }: { className?: string }) {
 
       <g fontSize={17} className="fill-haze font-mono tracking-widest uppercase">
         <text x="48" y="72" className="fill-bone">
-          Aurora · Deck B
+          Meridian · Deck B
         </text>
         <text x="48" y="100">
-          12 m² · 2 guests
+          9 m² · 1 guest
         </text>
         <text x="752" y="952" textAnchor="end">
           Scale 1:40
