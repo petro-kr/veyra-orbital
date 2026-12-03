@@ -17,6 +17,7 @@ How Claude was used to build this project. Updated as the work goes on.
 2. _Stage 2:_ “The task is the art direction and the hero section of the landing page: a strong first impression within 3 seconds (large typography plus a slow Earth or space scene), and the visual system for the following sections. Visuals can be generated or procedural (WebGL/R3F); don't use copyrighted images. Commit in small steps, keep CI green.”
 
 3. _Stage 3:_ “The rest of the landing page: scroll storytelling with GSAP ScrollTrigger + Lenis (launch → orbit → station → return); the station section (cabins, views, experiences); the interactive centrepiece, a 3D station in R3F that you can rotate, lazy-loaded with a fallback; three mission tiers; FAQ; footer; nav links and the mobile menu. Respect reduced motion, mobile layout and performance. Small commits.”
+4. _Stage 3, follow-up (my words, in Russian):_ “Make two modes, the cabin plan and an inside view of the cabin in 3D, where you can look at different parts of the cabin with a mouse or touchpad. A button above the plan switches them: ‘Enter cabin’ and ‘Back to plan’, in English.” I attached a screenshot of the plan.
 
 ## Where Claude got it wrong, and the fix
 
@@ -44,6 +45,9 @@ How Claude was used to build this project. Updated as the work goes on.
 | The 3D hull read as brass: a warm key light on an off-white material. | A near-white key light plus a low warm rim from behind, as in the art direction. |
 | The journey HUD reset to “Launch · 0 km” when the scene was rebuilt mid-page: setup ended with `update(0)`. | Ends with `update(timeline.progress())`. |
 | Two small unrelated fixes (copy, the HUD fix) slipped into the 3D station commit instead of their own. | Left as is (history is never rewritten); noted here. |
+| My screenshot of the cabin plan showed a grey native tooltip: Claude had described the SVG with `<title>`, which browsers show on hover. | `aria-label` on the SVG instead; screen readers get the same text, mouse users get no tooltip. |
+| First 3D cabin camera stood too close: “Desk” and “Storage” filled the frame with one dark box. | Moved the eye back to the door, widened the field of view, recomputed every look-at angle from the room data. |
+| Set `texture.colorSpace` and `material.map` in an effect; the React Compiler lint rejects mutating hook values. | Declared the material in JSX with R3F’s `map-colorSpace` prop; R3F also disposes it. |
 
 ## What I wrote or changed by hand
 
