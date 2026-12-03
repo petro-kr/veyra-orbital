@@ -15,11 +15,14 @@ export function setScrollLocked(locked: boolean): void {
   document.documentElement.style.overflow = locked ? 'clip' : '';
 }
 
-/** Scrolls to an in-page anchor, smoothly when Lenis runs, natively otherwise. */
-export function scrollToHash(hash: string): void {
+/**
+ * Scrolls to an in-page anchor, smoothly when Lenis runs, natively otherwise.
+ * `immediate` jumps without the glide, for a deep link on page load.
+ */
+export function scrollToHash(hash: string, { immediate = false } = {}): void {
   const target = document.querySelector<HTMLElement>(hash);
   if (!target) return;
-  if (instance) instance.scrollTo(target, { duration: 1.4 });
+  if (instance) instance.scrollTo(target, immediate ? { immediate: true } : { duration: 1.4 });
   else target.scrollIntoView({ block: 'start' });
 }
 

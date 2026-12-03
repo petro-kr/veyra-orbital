@@ -1,6 +1,7 @@
 import { SiteFooter } from './components/SiteFooter';
 import { SiteHeader } from './components/SiteHeader';
 import { useAfterFirstPaint } from './lib/useAfterFirstPaint';
+import { useDeepLinkScroll } from './lib/useDeepLinkScroll';
 import { useLenis } from './lib/useLenis';
 import { Hero } from './sections/Hero';
 import { Intro } from './sections/Intro';
@@ -14,6 +15,7 @@ import { Station } from './sections/Station';
 export function App() {
   useLenis();
   const belowTheFold = useAfterFirstPaint();
+  useDeepLinkScroll();
 
   return (
     <>
