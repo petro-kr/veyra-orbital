@@ -7,7 +7,8 @@ import { useInView } from '@/lib/useInView';
 import { supportsWebGL } from '@/lib/webglSupport';
 import { CABIN_SPOTS, CABIN_START } from './cabin';
 import { CabinPlan } from './CabinPlan';
-import { type BedLayout, SuitePlan } from './SuitePlan';
+import { type BedLayout } from './layouts';
+import { SuitePlan } from './SuitePlan';
 
 const loadScene = () => import('./CabinScene');
 // three.js is fetched on the first "Enter cabin" (or when the pointer heads for it).

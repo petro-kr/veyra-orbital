@@ -4,124 +4,33 @@
  * two sits against it, the beds run along the side walls, and the wardrobes,
  * an open bath and the door share the corridor wall.
  *
- * Same drawing language as the Aurora plan: hairlines in `hull`, furniture in
+ * Same drawing language as the other plans: hairlines in `hull`, furniture in
  * `mist`, glass in `ion`, the window in `solar-soft`. Everything is placed in
  * room metres (`u` across, `v` from the corridor wall to the window) and bent
  * onto the ring, so the furniture follows the curve of the station.
  */
 
-export type BedLayout = 'twin' | 'double';
+import { type BedLayout, BED, SUITE } from './layouts';
+import { PlanBed } from './PlanBed';
+import { PlanChair } from './PlanChair';
+import { PlanCupola } from './PlanCupola';
+import { SUITE_RING } from './ringPlan';
 
-/** Plan units per metre. */
-const S = 120;
-const C = { x: 400, y: -2256 } as const;
-/** Ring radii of the corridor wall and the window, in plan units: 3.7 m apart. */
-const R_IN = 2556;
-const R_OUT = 3000;
-/** Half the angle the suite takes on the ring: 5.3 m of window, 18 m² of floor. */
-const HALF = 6.085;
+const { S, rIn: R_IN, rOut: R_OUT, half: HALF, xy, at, arc, polar, point, pointXY, place, m } =
+  SUITE_RING;
 const WINDOW_HALF = 5.75;
 
-const rad = (deg: number) => (deg * Math.PI) / 180;
-const xy = (r: number, deg: number) =>
-  [C.x + r * Math.sin(rad(deg)), C.y + r * Math.cos(rad(deg))] as const;
-const at = (r: number, deg: number) => {
-  const [x, y] = xy(r, deg);
-  return `${x.toFixed(1)} ${y.toFixed(1)}`;
-};
-// Arcs run from larger to smaller angle so the sweep stays on the outside.
-const arc = (r: number, from: number, to: number) =>
-  `M ${at(r, from)} A ${r} ${r} 0 0 ${from > to ? 1 : 0} ${at(r, to)}`;
-
-/** Room metres to ring radius and angle. */
-const polar = (u: number, v: number) => {
-  const r = R_IN + v * S;
-  return { r, deg: ((u * S) / r) * (180 / Math.PI) };
-};
-const point = (u: number, v: number) => {
-  const { r, deg } = polar(u, v);
-  return at(r, deg);
-};
-/** A local frame at (u, v): +x along the ring, +y towards the window. */
-const place = (u: number, v: number) => {
-  const { r, deg } = polar(u, v);
-  return `translate(${at(r, deg)}) rotate(${(-deg).toFixed(2)})`;
-};
-const m = (metres: number) => metres * S;
-
-const DOOR = { from: 1.38, to: 2.16 } as const;
-const BATH_EDGE = { u: -0.84, v: 1.45 } as const;
-const BED_V = 2.6;
-const TABLE_V = 3.15;
-/** The private cupola: seven panes set into the floor between the beds. */
-const CUPOLA = { u: 0, v: 1.85, radius: 0.65, centre: 0.26 } as const;
-/** The table slides to the middle of the free floor when the double bed is in. */
-const TABLE_U: Record<BedLayout, number> = { twin: 0, double: 0.8 };
+const DOOR = SUITE.door;
+const BATH_EDGE = SUITE.bathEdge;
+const BED_V = SUITE.beds.v;
+const TABLE_V = SUITE.table.v;
+const TABLE_U = SUITE.table.u;
+const CUPOLA = SUITE.cupola;
 
 function tableShift(beds: BedLayout) {
-  const [x0, y0] = xy(polar(TABLE_U.twin, TABLE_V).r, polar(TABLE_U.twin, TABLE_V).deg);
-  const { r, deg } = polar(TABLE_U[beds], TABLE_V);
-  const [x1, y1] = xy(r, deg);
+  const [x0, y0] = pointXY(TABLE_U.twin, TABLE_V);
+  const [x1, y1] = pointXY(TABLE_U[beds], TABLE_V);
   return `translate(${(x1 - x0).toFixed(1)}px, ${(y1 - y0).toFixed(1)}px)`;
-}
-
-function Bed({ width, pillows }: { width: number; pillows: 1 | 2 }) {
-  const w = m(width);
-  const h = m(2);
-  const pillow = pillows === 1 ? [0] : [-w / 4, w / 4];
-  return (
-    <>
-      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx="8" />
-      {pillow.map((cx) => (
-        <rect
-          key={cx}
-          x={cx - m(0.32)}
-          y={-h / 2 + 10}
-          width={m(0.64)}
-          height={m(0.26)}
-          rx="8"
-          className="stroke-haze"
-        />
-      ))}
-      <path d={`M ${-w / 2} ${-h / 2 + m(0.62)} H ${w / 2}`} className="stroke-haze" />
-    </>
-  );
-}
-
-function Chair({ back }: { back: 'left' | 'right' }) {
-  const half = m(0.24);
-  const x = back === 'left' ? -half : half;
-  return (
-    <>
-      <rect x={-half} y={-half} width={half * 2} height={half * 2} rx="14" />
-      <path d={`M ${x} ${-half + 8} V ${half - 8}`} strokeWidth="5" strokeLinecap="round" />
-    </>
-  );
-}
-
-function Cupola() {
-  const corners = Array.from({ length: 6 }, (_, i) => {
-    const a = rad(30 + i * 60);
-    return [Math.cos(a), Math.sin(a)] as const;
-  });
-  const outer = corners
-    .map(([x, y]) => `${(x * m(CUPOLA.radius)).toFixed(1)} ${(y * m(CUPOLA.radius)).toFixed(1)}`)
-    .join(' L ');
-  const inner = m(CUPOLA.centre);
-  return (
-    <>
-      <circle r={m(CUPOLA.radius) + 10} className="stroke-hull" />
-      <path d={`M ${outer} Z`} className="fill-ion/10 stroke-ion" />
-      <circle r={inner} className="fill-ion/10 stroke-ion" />
-      {corners.map(([x, y]) => (
-        <path
-          key={`${x.toFixed(2)}${y.toFixed(2)}`}
-          d={`M ${(x * inner).toFixed(1)} ${(y * inner).toFixed(1)} L ${(x * m(CUPOLA.radius)).toFixed(1)} ${(y * m(CUPOLA.radius)).toFixed(1)}`}
-          className="stroke-ion"
-        />
-      ))}
-    </>
-  );
 }
 
 interface SuitePlanProps {
@@ -227,9 +136,15 @@ export function SuitePlan({ beds, cupola, className }: SuitePlanProps) {
 
       <g className="stroke-mist" strokeWidth="1.5">
         {/* Wardrobes: three units on the corridor wall, hanging rail dashed. */}
-        {[-0.38, 0.3, 0.98].map((u) => (
-          <g key={u} transform={place(u, 0.34)}>
-            <rect x={-m(0.34)} y={-m(0.3)} width={m(0.68)} height={m(0.6)} rx="3" />
+        {SUITE.wardrobes.u.map((u) => (
+          <g key={u} transform={place(u, SUITE.wardrobes.v)}>
+            <rect
+              x={-m(SUITE.wardrobes.width / 2)}
+              y={-m(SUITE.wardrobes.depth / 2)}
+              width={m(SUITE.wardrobes.width)}
+              height={m(SUITE.wardrobes.depth)}
+              rx="3"
+            />
             <path
               d={`M ${-m(0.26)} 0 H ${m(0.26)}`}
               className="stroke-haze"
@@ -239,7 +154,7 @@ export function SuitePlan({ beds, cupola, className }: SuitePlanProps) {
         ))}
 
         {/* Open bath: walk-in shower with a glass screen, basin, toilet. */}
-        <g transform={place(-1.84, 0.48)}>
+        <g transform={place(SUITE.shower.u, SUITE.shower.v)}>
           <rect x={-m(0.425)} y={-m(0.425)} width={m(0.85)} height={m(0.85)} rx="3" />
           <circle r="6" className="stroke-haze" />
           <path
@@ -248,11 +163,11 @@ export function SuitePlan({ beds, cupola, className }: SuitePlanProps) {
             strokeWidth="2.5"
           />
         </g>
-        <g transform={place(-1.11, 0.27)}>
+        <g transform={place(SUITE.basin.u, SUITE.basin.v)}>
           <rect x={-m(0.25)} y={-m(0.22)} width={m(0.5)} height={m(0.44)} rx="3" />
           <ellipse cy="3" rx={m(0.16)} ry={m(0.12)} className="stroke-haze" />
         </g>
-        <g transform={place(-2.12, 1.12)}>
+        <g transform={place(SUITE.toilet.u, SUITE.toilet.v)}>
           <rect x={-19} y={-24} width={19} height={48} rx="3" />
           <ellipse cx="27" rx="30" ry="21" className="stroke-haze" />
         </g>
@@ -264,7 +179,7 @@ export function SuitePlan({ beds, cupola, className }: SuitePlanProps) {
           aria-hidden={!cupola}
         >
           <g transform={place(CUPOLA.u, CUPOLA.v)}>
-            <Cupola />
+            <PlanCupola scale={S} />
           </g>
         </g>
 
@@ -274,11 +189,11 @@ export function SuitePlan({ beds, cupola, className }: SuitePlanProps) {
           className="transition-opacity duration-(--duration-reveal) ease-out-expo data-[active=false]:opacity-0"
           aria-hidden={!twin}
         >
-          <g transform={place(-2.03, BED_V)}>
-            <Bed width={0.9} pillows={1} />
+          <g transform={place(-SUITE.beds.singleU, BED_V)}>
+            <PlanBed width={BED.single} scale={S} />
           </g>
-          <g transform={place(2.03, BED_V)}>
-            <Bed width={0.9} pillows={1} />
+          <g transform={place(SUITE.beds.singleU, BED_V)}>
+            <PlanBed width={BED.single} scale={S} />
           </g>
         </g>
         <g
@@ -286,8 +201,8 @@ export function SuitePlan({ beds, cupola, className }: SuitePlanProps) {
           className="transition-opacity duration-(--duration-reveal) ease-out-expo data-[active=false]:opacity-0"
           aria-hidden={twin}
         >
-          <g transform={place(-1.68, BED_V)}>
-            <Bed width={1.6} pillows={2} />
+          <g transform={place(SUITE.beds.doubleU, BED_V)}>
+            <PlanBed width={BED.double} scale={S} />
           </g>
         </g>
 
@@ -297,12 +212,12 @@ export function SuitePlan({ beds, cupola, className }: SuitePlanProps) {
           className="transition-transform duration-(--duration-slow) ease-in-out-quint"
         >
           <g transform={place(TABLE_U.twin, TABLE_V)}>
-            <circle r={m(0.36)} />
-            <g transform={`translate(${-m(0.66)} 0)`}>
-              <Chair back="left" />
+            <circle r={m(SUITE.table.radius)} />
+            <g transform={`translate(${-m(SUITE.table.chairOffset)} 0)`}>
+              <PlanChair back="left" scale={S} />
             </g>
-            <g transform={`translate(${m(0.66)} 0)`}>
-              <Chair back="right" />
+            <g transform={`translate(${m(SUITE.table.chairOffset)} 0)`}>
+              <PlanChair back="right" scale={S} />
             </g>
           </g>
         </g>
@@ -340,10 +255,10 @@ export function SuitePlan({ beds, cupola, className }: SuitePlanProps) {
           data-active={twin}
           className="transition-opacity duration-(--duration-reveal) ease-out-expo data-[active=false]:opacity-0"
         >
-          <g transform={place(-2.03, BED_V + 0.3)}>
+          <g transform={place(-SUITE.beds.singleU, BED_V + 0.3)}>
             <text textAnchor="middle">Bed</text>
           </g>
-          <g transform={place(2.03, BED_V + 0.3)}>
+          <g transform={place(SUITE.beds.singleU, BED_V + 0.3)}>
             <text textAnchor="middle">Bed</text>
           </g>
         </g>
@@ -351,7 +266,7 @@ export function SuitePlan({ beds, cupola, className }: SuitePlanProps) {
           data-active={!twin}
           className="transition-opacity duration-(--duration-reveal) ease-out-expo data-[active=false]:opacity-0"
         >
-          <g transform={place(-1.68, BED_V + 0.3)}>
+          <g transform={place(SUITE.beds.doubleU, BED_V + 0.3)}>
             <text textAnchor="middle">Double</text>
           </g>
         </g>
