@@ -23,6 +23,12 @@ const BED_OPTIONS = [
   { value: 'double', label: 'Double' },
 ] as const satisfies readonly { value: BedLayout; label: string }[];
 
+type CupolaState = 'on' | 'off';
+const CUPOLA_OPTIONS = [
+  { value: 'on', label: 'Cupola on' },
+  { value: 'off', label: 'Cupola off' },
+] as const satisfies readonly { value: CupolaState; label: string }[];
+
 /**
  * The Aurora cabin in two modes: the 1:40 plan, and a 3D view from the door
  * that you can look around with a mouse, a touchpad, a finger or the arrow
@@ -36,6 +42,7 @@ export function CabinViewer({ cabin }: { cabin: PlannedCabin }) {
   const [mode, setMode] = useState<Mode>('plan');
   const [ready, setReady] = useState(false);
   const [beds, setBeds] = useState<BedLayout>('twin');
+  const [cupola, setCupola] = useState<CupolaState>('on');
   // Switching cabins always lands on the plan.
   const [shownCabin, setShownCabin] = useState(cabin);
   if (shownCabin !== cabin) {
@@ -76,7 +83,7 @@ export function CabinViewer({ cabin }: { cabin: PlannedCabin }) {
         className="absolute inset-0 transition-opacity duration-(--duration-reveal) ease-out-expo data-[hidden=true]:opacity-0"
       >
         {suite ? (
-          <SuitePlan beds={beds} className="size-full" />
+          <SuitePlan beds={beds} cupola={cupola === 'on'} className="size-full" />
         ) : (
           <CabinPlan className="size-full" />
         )}
@@ -122,12 +129,19 @@ export function CabinViewer({ cabin }: { cabin: PlannedCabin }) {
       )}
 
       {suite && (
-        <div className="absolute inset-x-4 top-4 flex justify-end sm:inset-x-6 sm:top-6">
+        <div className="absolute inset-x-4 top-4 flex flex-col items-end gap-1.5 sm:inset-x-6 sm:top-6">
           <SegmentedControl
             label="Bed layout"
             options={BED_OPTIONS}
             value={beds}
             onChange={setBeds}
+            className="bg-void/60 backdrop-blur-md"
+          />
+          <SegmentedControl
+            label="Floor cupola"
+            options={CUPOLA_OPTIONS}
+            value={cupola}
+            onChange={setCupola}
             className="bg-void/60 backdrop-blur-md"
           />
         </div>
