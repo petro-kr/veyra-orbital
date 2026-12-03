@@ -87,6 +87,7 @@
   ); /* clear air between the header and the copy */ /* room left under the hero copy for the planet's limb */
 
   --container-prose: 62ch;
+  --container-caption: 36ch;
   --container-headline: 18ch; /* section headlines wrap into 2–3 balanced lines */
   --container-hero-lead: 40ch;
   --container-page: 90rem; /* 1440px */
