@@ -2,7 +2,7 @@ export type ButtonVariant = 'primary' | 'ghost';
 export type ButtonSize = 'md' | 'sm';
 
 const base =
-  'group inline-flex min-h-11 items-center justify-center gap-2.5 rounded-pill font-sans font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-(--duration-ui) ease-out-quart';
+  'group inline-flex min-h-11 items-center justify-center gap-2.5 rounded-pill font-sans font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,opacity] duration-(--duration-ui) ease-out-quart disabled:pointer-events-none disabled:opacity-45 disabled:shadow-none';
 
 const variants: Record<ButtonVariant, string> = {
   primary:
