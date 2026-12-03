@@ -86,7 +86,12 @@
     var(--spacing-header) + 1.5rem
   ); /* clear air between the header and the copy */ /* room left under the hero copy for the planet's limb */
 
+  /* Explore: the 3D stage on large screens, and room for the module detail so the list never jumps. */
+  --spacing-explore: 44rem;
+  --spacing-explore-detail: 8rem;
+
   --container-prose: 62ch;
+  --container-caption: 36ch;
   --container-headline: 18ch; /* section headlines wrap into 2–3 balanced lines */
   --container-hero-lead: 40ch;
   --container-page: 90rem; /* 1440px */
@@ -119,10 +124,18 @@
   --duration-slow: 1400ms;
 
   --animate-fade-in: fade-in var(--duration-reveal) var(--ease-out-expo) both;
+  --animate-rise: rise var(--duration-reveal) var(--ease-out-expo) both;
 
   @keyframes fade-in {
     from {
       opacity: 0;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
     }
   }
 }

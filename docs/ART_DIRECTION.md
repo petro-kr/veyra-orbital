@@ -46,6 +46,7 @@ The page is a journey in chapters. Each chapter picks **one** layout pattern bel
 | 04  | Centrepiece                   | Full-bleed interactive (3D station)          | User-driven; idle rotation off under reduced motion              |
 | 05  | Missions                      | Three columns, one highlighted in `solar`    | House reveal, staggered                                          |
 | 06  | FAQ                           | Index list with hairlines                    | 200 ms disclosure, `grid-template-rows` 0fr → 1fr                |
+| —   | Reserve (closing CTA)         | Centred statement, one primary CTA           | House reveal; the dawn glow rises from the bottom edge           |
 | —   | Footer                        | Wordmark, coordinates, small print           | None                                                             |
 
 ### Layout patterns
@@ -81,3 +82,10 @@ The first three seconds:
 Then it keeps living very slowly: the planet and clouds drift (one full turn takes about 23 minutes), the telemetry counts down to the next of the sixteen daily sunrises. When the visitor scrolls, the copy fades and the camera tips toward the planet, handing over to chapter 01.
 
 The Earth is fully procedural (`apps/web/src/sections/hero/earthShader.ts`): one ray–sphere intersection, value noise for continents, city lights and clouds, an exponential atmosphere shell. No textures, so no licensing questions and only ~5 kB gzipped.
+
+## Chapters 02–06, as built
+
+- **Journey.** The trajectory is an engineering drawing, not an illustration: a 140× altitude exaggeration so 400 km reads, the Kármán line and the orbit as dotted references, the route drawn in `bone` and the re-entry in a `bone → solar` gradient. The reader scrubs; telemetry (mission time, altitude, velocity) is computed from the same progress. On narrow screens the drawing becomes a camera that follows the craft.
+- **Station.** Imagery comes from the hero shader itself (same light, same grade). The cabin is a plan drawing at 1:40 where the only warm line is the window.
+- **Explore.** A white hull under one near-white key light, a warm rim from behind, cool Earth-light from below. Twelve warm cabin lamps on the ring are the only emissive detail. Selecting a module turns the station towards you and warms its hull slightly.
+- **Missions.** The featured tier is the second element on the page allowed to glow (after the primary CTA it contains).
