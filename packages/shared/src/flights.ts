@@ -1,7 +1,8 @@
 import { STAY_NIGHTS } from './domain.js';
 
 /**
- * The 2031 season: six flights, twelve seats each. The API seeds its `flights`
+ * The 2031 season: six flights from March to October, twelve seats each,
+ * every six weeks (as the FAQ promises). The API seeds its `flights`
  * table from this list, and the form validates flight ids against it, so the
  * schedule exists in exactly one place.
  */
@@ -21,11 +22,11 @@ export interface ScheduledFlight {
 
 const LAUNCH_DAYS: Record<FlightId, string> = {
   'vo-01': '2031-03-14',
-  'vo-02': '2031-05-09',
-  'vo-03': '2031-06-27',
-  'vo-04': '2031-08-22',
-  'vo-05': '2031-10-10',
-  'vo-06': '2031-11-28',
+  'vo-02': '2031-04-25',
+  'vo-03': '2031-06-06',
+  'vo-04': '2031-07-18',
+  'vo-05': '2031-08-29',
+  'vo-06': '2031-10-10',
 };
 
 function addDays(isoDate: string, days: number): string {
