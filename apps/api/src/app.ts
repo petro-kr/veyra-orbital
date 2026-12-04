@@ -18,7 +18,9 @@ export async function buildApp({ env, db }: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({
     logger: env.NODE_ENV === 'development' ? { level: 'info' } : { level: 'warn' },
     // In production the API sits behind the Vercel rewrite and Railway's proxy;
-    // trust X-Forwarded-For there so the rate limit counts real clients.
+    // trust X-Forwarded-For there so the rate limit counts real clients rather
+    // than one shared proxy address. Trade-off: a client calling Railway
+    // directly can forge the header to dodge the limit, never to block others.
     trustProxy: env.NODE_ENV === 'production',
   });
 
