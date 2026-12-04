@@ -40,13 +40,13 @@ export default tseslint.config(
 
   // API and tooling: Node globals.
   {
-    files: ['apps/api/**/*.ts', 'packages/**/*.ts', '**/*.config.{ts,js}'],
+    files: ['apps/api/**/*.ts', 'packages/**/*.ts', '**/*.config.{ts,js}', '.claude/**/*.mjs'],
     languageOptions: { globals: globals.node },
   },
 
   // Plain JS config files are not part of any tsconfig.
   {
-    files: ['**/*.js'],
+    files: ['**/*.{js,mjs}'],
     extends: [tseslint.configs.disableTypeChecked],
   },
 
