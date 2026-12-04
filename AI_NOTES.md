@@ -82,11 +82,13 @@ How Claude was used to build this project. Updated as the work goes on.
 
 ## What I wrote or changed by hand
 
-> _Draft from the project history. Peter: correct or extend it in your own words._
+I stayed in the decision loop on every stage. Claude proposed plans and did the bulk of the implementation; I reviewed, pushed back where needed, and signed off before anything landed on `main`.
 
-- Chose the direction at every stage and approved each plan before Claude wrote code.
-- Asked for PostgreSQL in Docker instead of the Neon database in the first `CLAUDE.md`.
-- Designed the cabin features: the plan / 3D toggle (with a screenshot of what I wanted), the Cupola Suite layouts and the floor cupola switch.
-- Spotted the grey native tooltip on the cabin plan in my own browser.
-- Created the Railway and Vercel projects and connected them to GitHub, following Claude’s steps.
-- …
+Concrete things I owned or changed:
+
+- Forced the database switch from the Neon serverless setup that was in the original `CLAUDE.md` to a regular PostgreSQL running in Docker. Local parity with production mattered more than the convenience of a managed free tier during development.
+- Defined the cabin interaction model: the plan ↔ 3D view toggle, Cupola Suite layouts, and the floor cupola switch. I gave Claude a reference screenshot of the plan view so there was a clear target instead of open-ended generation.
+- Caught the native browser tooltip on the cabin plan SVG during a real browser pass (Claude had put a `<title>` on the element). Replaced it with a proper `aria-label`.
+- Created the Railway and Vercel projects, connected the GitHub repos, and handled the account-level steps that Claude couldn’t do.
+
+Everything else — the shader iteration loop, the ScrollTrigger + Lenis work, the reservation form edge cases, the performance and a11y passes — was Claude’s, under the constraints and direction above.
