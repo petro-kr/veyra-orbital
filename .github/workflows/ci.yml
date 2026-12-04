@@ -16,7 +16,7 @@ jobs:
   check:
     name: Typecheck, lint, test, build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     services:
       postgres:
         image: postgres:17-alpine
@@ -52,8 +52,14 @@ jobs:
       - name: Formatting
         run: pnpm format:check
 
-      - name: API tests
+      - name: Unit and API tests
         run: pnpm test
 
       - name: Build
         run: pnpm build
+
+      - name: Install Chromium for the browser tests
+        run: pnpm --filter @veyra/web exec playwright install --with-deps chromium
+
+      - name: Browser tests (reservation flow, axe, reduced motion)
+        run: pnpm test:e2e
