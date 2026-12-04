@@ -40,6 +40,7 @@ function defaultsFor(tier: MissionTier | undefined): DefaultValues<ReservationDr
     contact: { firstName: '', lastName: '', email: '', phone: '' },
     notes: '',
     consent: false,
+    website: '',
   };
 }
 
@@ -163,6 +164,14 @@ export function ReserveFlow({ initialTier }: { initialTier?: MissionTier | undef
         className="flex flex-col gap-8"
       >
         {!reservation && <StepProgress current={step} />}
+
+        {/* Honeypot: hidden from people and assistive tech; bots that fill it are refused. */}
+        <div hidden>
+          <label>
+            Website
+            <input type="text" tabIndex={-1} autoComplete="off" {...form.register('website')} />
+          </label>
+        </div>
 
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
