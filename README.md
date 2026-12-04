@@ -2,7 +2,7 @@
 
 Launch site for a fictional company selling week-long stays on a private space station in low Earth orbit. First flights 2031.
 
-**Live:** site — _link added after the first deploy_ · API — _link added after the first deploy_
+**Live:** [veyra-orbital-omega.vercel.app](https://veyra-orbital-omega.vercel.app) · API health: [veyra-orbital-production.up.railway.app/api/health](https://veyra-orbital-production.up.railway.app/api/health)
 
 > The API runs on Railway's free plan and sleeps after a few idle minutes, so the first seat count after a pause can take a few seconds.
 
@@ -44,7 +44,8 @@ Open http://localhost:5173/#reserve and press “Reserve a seat”.
 Useful extras:
 
 ```bash
-pnpm test                                               # API tests (use a separate veyra_test database)
+pnpm test                                               # shared unit tests + API tests (separate veyra_test database)
+pnpm test:e2e                                           # browser tests on the production build (no database needed)
 docker compose exec db psql -U veyra -c 'select * from reservations'
 docker compose down                                     # stop; add -v to also delete the data
 ```
@@ -68,32 +69,52 @@ Every push to `main` redeploys both. Why these: both have a free tier with no ca
 
 ## API
 
-| Route                    | What it does                                                                                            |
-| ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `GET /api/health`        | Liveness                                                                                                |
-| `GET /api/flights`       | The six flights of 2031 with `seatsLeft`                                                                |
-| `POST /api/reservations` | Holds seats. `201` with a reference, `400` with per-field messages, `409` if seats ran out or duplicate |
+| Route                           | What it does                                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `GET /api/health`               | Liveness                                                                                                |
+| `GET /api/flights`              | The six flights of 2031 with `seatsLeft`                                                                |
+| `POST /api/reservations`        | Holds seats. `201` with a reference, `400` with per-field messages, `409` if seats ran out or duplicate |
+| `POST /api/reservations/lookup` | Finds a reservation by reference + email. A wrong email and a missing reference both get the same `404` |
 
 The body is validated with `reservationSchema` from `packages/shared`, the same schema the form uses. Seats are counted under a row lock on the flight (`SELECT … FOR UPDATE`), so concurrent requests cannot oversell; a test fires 20 requests at 12 seats. Errors always look like `{ "error": { "code", "message", "fields"? } }`.
+
+Abuse protection: the two `POST` routes allow `RATE_LIMIT_MAX` (default 10) requests per client per 15 minutes and answer `429 rate_limited` after that; reads are never limited. The reservation schema also carries a hidden honeypot field (`website`) that people never see and bots fill in, so the shared validation refuses them on both sides.
 
 In production, `DATABASE_URL` points at a hosted PostgreSQL (for example Neon's pooled connection string); the client runs without prepared statements so it also works behind PgBouncer-style poolers.
 
 ## Scripts
 
-| Command          | What it does                             |
-| ---------------- | ---------------------------------------- |
-| `pnpm dev`       | Run web and api in watch mode            |
-| `pnpm typecheck` | `tsc` across every workspace package     |
-| `pnpm test`      | API integration tests (Vitest)           |
-| `pnpm db:setup`  | Migrate and seed the local database      |
-| `pnpm lint`      | ESLint with type information, 0 warnings |
-| `pnpm format`    | Prettier (with Tailwind class sorting)   |
-| `pnpm build`     | Production build of every package        |
+| Command                            | What it does                                                                                                 |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `pnpm dev`                         | Run web and api in watch mode                                                                                |
+| `pnpm typecheck`                   | `tsc` across every workspace package                                                                         |
+| `pnpm test`                        | Shared unit tests and API integration tests (Vitest)                                                         |
+| `pnpm test:e2e`                    | Playwright on the production build: reservation flow, axe (WCAG 2.2 AA), reduced motion; desktop and Pixel 7 |
+| `pnpm --filter @veyra/web screens` | Review screenshots at 375, 768, 1280 and 1920 px                                                             |
+| `pnpm db:setup`                    | Migrate and seed the local database                                                                          |
+| `pnpm lint`                        | ESLint with type information, 0 warnings                                                                     |
+| `pnpm format`                      | Prettier (with Tailwind class sorting)                                                                       |
+| `pnpm build`                       | Production build of every package                                                                            |
 
 ## Design system
 
 The look and feel, and how each section uses the system, is in [`docs/ART_DIRECTION.md`](docs/ART_DIRECTION.md). Tokens (colour, type scale, spacing, grid, easing) live in [`apps/web/src/styles/tokens.css`](apps/web/src/styles/tokens.css). The rules for using them are in [`CLAUDE.md`](CLAUDE.md).
 
+## Testing
+
+| Layer           | What                                                                                                                                     | Where                  |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| Unit            | Pricing, the shared Zod schemas (cabin size, honeypot, reference format), the flight schedule                                            | `packages/shared/test` |
+| API integration | Every route against a real PostgreSQL: validation, duplicates, sold-out flights, 20 concurrent requests for 12 seats, lookup, rate limit | `apps/api/test`        |
+| Browser         | The four-step form end to end, server errors (409, 429) handled in the UI, axe on the page and the open form, one `h1`, reduced motion   | `apps/web/e2e`         |
+
+All three run in CI on every push and pull request, after typecheck, lint and format checks. The browser tests mock the API with the same shared schemas, so a form that sent a body the API would refuse fails there too.
+
 ## AI workflow
 
-See [`AI_NOTES.md`](AI_NOTES.md).
+The whole project was built with Claude Code; [`AI_NOTES.md`](AI_NOTES.md) has the process, the key prompts, and a table of every place Claude got something wrong and how it was caught. The setup itself is in the repository:
+
+- [`CLAUDE.md`](CLAUDE.md): the standing brief for every session (stack, code rules, design system, how to work).
+- [`.claude/settings.json`](.claude/settings.json): allowed check commands, `.env` files off-limits, and a hook that formats every file Claude edits.
+- [`.claude/skills/verify`](.claude/skills/verify/SKILL.md): the CI checks in order, run before anything is called done.
+- [`.claude/skills/screenshots`](.claude/skills/screenshots/SKILL.md): the 375/768/1280/1920 screenshot review loop that caught most visual bugs.

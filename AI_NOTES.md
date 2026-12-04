@@ -11,6 +11,8 @@ How Claude was used to build this project. Updated as the work goes on.
 - **Booking with an API (stage 4).** Claude again posted a plan first and waited for “go”. I asked for PostgreSQL in a Docker container instead of the Neon database written in `CLAUDE.md`; Claude pointed out the conflict and updated `CLAUDE.md` and the README (Docker locally, any hosted Postgres in production). Then: `docker-compose.yml`, the flight schedule and pricing in `packages/shared`, one Zod schema for the form and the API, Drizzle tables and the first migration, `GET /api/flights` and `POST /api/reservations`, Vitest integration tests against a real database (and in CI against a Postgres service), then the four-step form. For the form it drove headless Chromium through every step at 1440 and 375 px, with reduced motion, with the keyboard only, with the API down and with a flight that ran out of seats mid-booking. Three of the fixes below were found that way, not by reading the code.
 - **Deploy and polish (stage 5).** Plan first again, then deploy config in its own PR so the site could go live while the polish continued. Claude compared hosts against current docs instead of memory (Railway had deprecated its `railway.json` config for new services, which changed the plan), built and ran the API image against a fresh database before proposing it, and gave me click-by-click steps for the two accounts it could not use. The polish was measurement-driven: Lighthouse mobile and desktop on a production build, a CPU profile and trace of the slowest task, `axe-core` on the page and the open form, a keyboard-only walk with a check that every focused element is visible, and screenshots at 375, 768, 1280 and 1920.
 
+- **Scoring against the rubric (stage 6).** I pasted the competition’s 100-point rubric and asked Claude to re-read the project and find what would raise the score. Claude audited `main` against each criterion, ranked the fixes by points per hour of work, searched the plugin catalogue for skills (Design, design-skills, Fastify Backend Skills) and asked me which items to do before touching code. Then: abuse protection and a lookup route for the API, unit tests for the shared package, Playwright browser tests with axe in CI, the 3D cabin split into one component per file, link previews, and the Claude Code setup committed to `.claude/` (a format hook and two project skills, `verify` and `screenshots`), so the workflow described here is also something you can run.
+
 ## Key prompts
 
 `CLAUDE.md` is the standing prompt for every session. Prompts that shaped the work so far:
@@ -23,6 +25,8 @@ How Claude was used to build this project. Updated as the work goes on.
 
 5. _Stage 4 (my words, in Russian):_ “Next stage: the PostgreSQL database in a Docker container.” Together with the agreed plan: a Fastify + Drizzle API with a reservation endpoint and migrations, shared Zod validation on the client and the server, a multi-step “Reserve a seat” form with React Hook Form, Framer Motion step transitions and loading, success and error states, replacing the mailto placeholder.
 6. _Stage 5 (my words, in Russian):_ “Let’s go on”, on a plan for the final stage: deploy (frontend on Vercel, API and PostgreSQL on Railway, whatever is simplest, with steps for anything that needs my accounts) and final polish: responsive 375–1920, performance (bundle, Lighthouse), accessibility, README and these notes.
+
+7. _Stage 6 (my words, in Russian):_ the rubric pasted as is, then “read it again: how can the quality be improved, and which skills should be connected?” I picked “quick wins + tests” from Claude’s ranked plan.
 
 ## Where Claude got it wrong, and the fix
 
@@ -69,8 +73,20 @@ How Claude was used to build this project. Updated as the work goes on.
 | Blamed the remaining 560 ms start-up task on GSAP forcing style reads. An experiment with the hero and reveal timelines switched off changed nothing: the cost was building and laying out the whole page in one task.                  | The hero paints first and the sections below the fold mount in the next task.                                                                              |
 | Every deep link (`/#faq`, `/#reserve`) opened at the hero, since stage 3: the browser scrolls to the anchor before React has rendered it. The screenshot loop always started at the top, so it never showed.                            | Scroll again once the fonts and ScrollTrigger’s pin spacing have settled; now part of the checks.                                                          |
 | The cabin list broke “Cupola Suite View plan” and “18 m² · 2 guests” over three lines in the narrow column between 768 and 1280 px.                                                                                                     | The tag sits under the name; neither side wraps.                                                                                                           |
+| The second half of this very table sat after a blank line, so GitHub rendered it as plain text. Nobody noticed for two stages.                                                                                                          | Found by the rubric audit; the table is one block again.                                                                                                   |
+| The README still said “link added after the first deploy” after both deploys.                                                                                                                                                           | Real links to the site and the API health check.                                                                                                           |
+| The first browser test clicked the visually hidden radio inputs directly; Playwright refused (“element is outside of the viewport”).                                                                                                    | The tests click the card, as a person does; the radios stay native for keyboard users.                                                                     |
+| A section-headings test looked only for `h2`/`h3` and failed on the hero, whose heading is the page’s single `h1`.                                                                                                                      | The test accepts `h1`–`h3`; the page was right.                                                                                                            |
+| Splitting `CabinScene.tsx` by line ranges cut a doc comment in half: the end of one file got the start of the next component’s comment. Lint caught the parse error.                                                                    | Fixed, and a diff of every code line before and after confirmed nothing else moved.                                                                        |
 | Tabbing past the footer wrapped focus to the header links while the header was still hidden above the viewport. Found by the keyboard walk, not by axe.                                                                                 | The header comes back while anything in it has focus.                                                                                                      |
 
 ## What I wrote or changed by hand
 
-> _To be filled in by Peter._
+> _Draft from the project history. Peter: correct or extend it in your own words._
+
+- Chose the direction at every stage and approved each plan before Claude wrote code.
+- Asked for PostgreSQL in Docker instead of the Neon database in the first `CLAUDE.md`.
+- Designed the cabin features: the plan / 3D toggle (with a screenshot of what I wanted), the Cupola Suite layouts and the floor cupola switch.
+- Spotted the grey native tooltip on the cabin plan in my own browser.
+- Created the Railway and Vercel projects and connected them to GitHub, following Claude’s steps.
+- …
