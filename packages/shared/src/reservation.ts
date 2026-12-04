@@ -46,6 +46,11 @@ const reservationShape = z.object({
   /** Optional: missing or empty means “no notes”. */
   notes: z.string().trim().max(1000, 'Keep notes under 1000 characters').default(''),
   consent: z.boolean().refine((value) => value, 'Please agree so an advisor can contact you'),
+  /**
+   * Honeypot: a field people never see. Bots that fill every input fail
+   * validation here, on the client and on the server alike.
+   */
+  website: z.string().max(0, 'Leave this field empty').default(''),
 });
 
 const tierAndGuests = reservationShape.pick({ tier: true, guests: true });
@@ -69,6 +74,21 @@ export const reservationSchema = reservationShape.refine(
 export type ReservationDraft = z.input<typeof reservationSchema>;
 /** What the API receives after parsing (trimmed, lower-cased email). */
 export type ReservationInput = z.output<typeof reservationSchema>;
+
+/** Find a reservation again: the reference from the confirmation plus the email it was made with. */
+export const reservationLookupSchema = z.object({
+  reference: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(
+      /^VY-[2-9A-HJKMNP-TV-Z]{6}$/,
+      'Enter the reference from your confirmation, e.g. VY-7K2QPD',
+    ),
+  email: contactSchema.shape.email,
+});
+export type ReservationLookupDraft = z.input<typeof reservationLookupSchema>;
+export type ReservationLookup = z.output<typeof reservationLookupSchema>;
 
 /** Fields validated by each step of the form, in order. */
 export const RESERVATION_STEPS = [

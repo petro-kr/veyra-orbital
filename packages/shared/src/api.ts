@@ -37,11 +37,16 @@ export const reservationCreatedSchema = z.object({
 });
 export type ReservationCreated = z.infer<typeof reservationCreatedSchema>;
 
+/** `POST /api/reservations/lookup` answers with the same reservation shape. */
+export const reservationFoundSchema = reservationCreatedSchema;
+export type ReservationFound = ReservationCreated;
+
 export const API_ERROR_CODES = [
   'validation_failed',
   'not_enough_seats',
   'duplicate_reservation',
   'not_found',
+  'rate_limited',
   'bad_request',
   'internal_error',
 ] as const;

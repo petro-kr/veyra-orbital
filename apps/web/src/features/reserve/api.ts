@@ -5,7 +5,10 @@ import {
   flightListSchema,
   type ReservationCreated,
   reservationCreatedSchema,
+  type ReservationFound,
+  reservationFoundSchema,
   type ReservationInput,
+  type ReservationLookup,
 } from '@veyra/shared';
 import { type z } from 'zod';
 
@@ -65,6 +68,16 @@ export function postReservation(
   input: ReservationInput,
 ): Promise<Result<ReservationCreated['reservation']>> {
   return request(reservationCreatedSchema, '/reservations', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(input),
+  }).then((result) => (result.ok ? { ok: true, data: result.data.reservation } : result));
+}
+
+export function lookupReservation(
+  input: ReservationLookup,
+): Promise<Result<ReservationFound['reservation']>> {
+  return request(reservationFoundSchema, '/reservations/lookup', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(input),

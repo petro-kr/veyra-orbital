@@ -5,6 +5,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3001),
   HOST: z.string().default('0.0.0.0'),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'Must be a postgres:// URL' }),
+  /** Reservation and lookup requests one client may make per 15 minutes. */
+  RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
   CORS_ORIGINS: z
     .string()
     .default('http://localhost:5173')
