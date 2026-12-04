@@ -1,4 +1,8 @@
-import { reservationCreatedSchema, type ReservationDraft } from '@veyra/shared';
+import {
+  reservationCreatedSchema,
+  type ReservationDraft,
+  reservationFoundSchema,
+} from '@veyra/shared';
 import { eq, sql as raw } from 'drizzle-orm';
 import { type FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -12,7 +16,12 @@ const { db, sql } = createDb(TEST_DATABASE_URL);
 let app: FastifyInstance;
 
 beforeAll(async () => {
-  const env = loadEnv({ NODE_ENV: 'test', DATABASE_URL: TEST_DATABASE_URL });
+  // The suite sends far more requests than one guest would; the limit has its own test below.
+  const env = loadEnv({
+    NODE_ENV: 'test',
+    DATABASE_URL: TEST_DATABASE_URL,
+    RATE_LIMIT_MAX: '1000',
+  });
   app = await buildApp({ env, db });
 });
 
@@ -125,6 +134,15 @@ describe('POST /api/reservations', () => {
     });
   });
 
+  it('turns away a bot that filled the hidden honeypot field', async () => {
+    const response = await reserve({ ...draft(), website: 'https://spam.example' });
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({
+      error: { code: 'validation_failed', fields: { website: 'Leave this field empty' } },
+    });
+    expect(await seatsLeft('vo-03')).toBe(12);
+  });
+
   it('refuses two guests in a single cabin', async () => {
     const response = await reserve(draft({ tier: 'horizon', guests: 2 }));
     expect(response.statusCode).toBe(400);
@@ -182,6 +200,64 @@ describe('POST /api/reservations', () => {
     expect(codes.filter((code) => code === 201)).toHaveLength(12);
     expect(codes.filter((code) => code === 409)).toHaveLength(8);
     expect(await seatsLeft('vo-01')).toBe(0);
+  });
+});
+
+describe('POST /api/reservations/lookup', () => {
+  const lookup = (payload: object) =>
+    app.inject({ method: 'POST', url: '/api/reservations/lookup', payload });
+
+  it('finds a reservation by reference and email, in any case', async () => {
+    const made = reservationCreatedSchema.parse((await reserve(draft())).json()).reservation;
+
+    const response = await lookup({
+      reference: ` ${made.reference.toLowerCase()} `,
+      email: made.email.toUpperCase(),
+    });
+    expect(response.statusCode).toBe(200);
+    expect(reservationFoundSchema.parse(response.json()).reservation).toEqual(made);
+  });
+
+  it('gives the same answer for a wrong email as for a missing reference', async () => {
+    const made = reservationCreatedSchema.parse((await reserve(draft())).json()).reservation;
+
+    const wrongEmail = await lookup({ reference: made.reference, email: 'someone@else.com' });
+    const missing = await lookup({ reference: 'VY-222222', email: made.email });
+    expect(wrongEmail.statusCode).toBe(404);
+    expect(wrongEmail.json()).toEqual(missing.json());
+  });
+
+  it('checks the reference format before touching the database', async () => {
+    const response = await lookup({ reference: 'VY-0OIL00', email: 'ada@example.com' });
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({
+      error: {
+        fields: { reference: 'Enter the reference from your confirmation, e.g. VY-7K2QPD' },
+      },
+    });
+  });
+});
+
+describe('rate limit', () => {
+  it('answers with 429 in the shared error shape once a client sends too many', async () => {
+    const env = loadEnv({ NODE_ENV: 'test', DATABASE_URL: TEST_DATABASE_URL, RATE_LIMIT_MAX: '2' });
+    const limited = await buildApp({ env, db });
+    try {
+      const send = () =>
+        limited.inject({ method: 'POST', url: '/api/reservations', payload: draft() });
+      expect((await send()).statusCode).toBe(201);
+      expect((await send()).statusCode).toBe(201);
+
+      const third = await send();
+      expect(third.statusCode).toBe(429);
+      expect(third.json()).toMatchObject({ error: { code: 'rate_limited' } });
+
+      // Reading the schedule is never limited.
+      const flights = await limited.inject({ method: 'GET', url: '/api/flights' });
+      expect(flights.statusCode).toBe(200);
+    } finally {
+      await limited.close();
+    }
   });
 });
 

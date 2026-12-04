@@ -1,6 +1,12 @@
 import { randomInt } from 'node:crypto';
-import { flightCode, quote, type ReservationCreated, type ReservationInput } from '@veyra/shared';
-import { eq } from 'drizzle-orm';
+import {
+  flightCode,
+  quote,
+  type ReservationCreated,
+  type ReservationInput,
+  type ReservationLookup,
+} from '@veyra/shared';
+import { and, eq } from 'drizzle-orm';
 import { type Db } from '../db/client.js';
 import { flights, type ReservationRow, reservations } from '../db/schema.js';
 import { AppError, findPostgresError, UNIQUE_VIOLATION } from '../errors.js';
@@ -92,6 +98,30 @@ export async function createReservation(
       throw error;
     }
   }
+}
+
+/**
+ * Find a reservation by its reference and the email it was made with. Both
+ * must match, and a wrong pair gets the same answer as a missing one, so the
+ * endpoint cannot be used to learn which references exist.
+ */
+export async function findReservation(
+  db: Db,
+  { reference, email }: ReservationLookup,
+): Promise<ReservationCreated['reservation']> {
+  const [row] = await db
+    .select()
+    .from(reservations)
+    .where(and(eq(reservations.reference, reference), eq(reservations.email, email)))
+    .limit(1);
+  if (!row) {
+    throw new AppError(
+      404,
+      'not_found',
+      'We could not find a reservation with that reference and email.',
+    );
+  }
+  return toContract(row);
 }
 
 function toContract(row: ReservationRow): ReservationCreated['reservation'] {
